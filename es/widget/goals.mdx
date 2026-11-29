@@ -1,0 +1,46 @@
+---
+title: "Objetivos y atribución"
+description: "Mide resultados con reglas publicadas y atribución explícita."
+---
+
+En **Seguimiento → Objetivos**, define qué acciones cuentan como resultados de negocio. Un evento aceptado o cambio CRM genera un logro según la versión publicada.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/tracker-goals-light.png" alt="Objetivos y ventana de atribución de 30 días" />
+  <img className="hidden dark:block" src="/images/tracker-goals-dark.png" alt="Objetivos y ventana de atribución de 30 días" />
+</Frame>
+
+*Interfaz en inglés con datos demostrativos. Las capturas siguen el tema claro u oscuro de la documentación.*
+
+## Fuentes
+
+| Fuente | Qué cuenta |
+|---|---|
+| Evento del navegador | Evento aceptado de una definición configurada. |
+| Formulario del servidor | Envío aceptado y guardado. |
+| Estado CRM | Transición guardada del lead al estado elegido. |
+| Pedido CRM | Registro de un pedido. |
+| Pedido CRM pagado | Pago completo confirmado por gestor o snapshot compatible, una vez por pedido. |
+
+El estado de cliente no prueba pago; un clic no confirma dinero recibido. Los objetivos de fuentes de pago y los ingresos verificados utilizan hechos financieros del servidor donde estén habilitados.
+
+## Publicación
+
+1. Crea el objetivo, nombra el resultado y elige fuente y referencia concreta.
+2. Elige una repetición disponible: cada evento o una vez por sesión, lead o pedido. Las combinaciones dependen de la fuente.
+3. Configura valor y zona horaria cuando corresponda y publica.
+4. En logros, comprueba resultado, versión y atribución.
+
+Editar publica otra versión sin reinterpretar logros anteriores. Fuente y regla de repetición son fijas; crea otro objetivo para cambiarlas. Desactivar conserva la historia. Publicar no incorpora eventos antiguos retrospectivamente.
+
+## Ventana de atribución
+
+Publica la política de último contacto no directo con la ventana elegida. Con 30 días, un logro del 30 de noviembre puede atribuirse a un contacto válido durante los 30 días anteriores. Una visita directa posterior no borra automáticamente un contacto publicitario válido.
+
+Se exige empresa correcta, vínculo CRM/sesión verificado y asignación explícita de publicidad. De lo contrario el resultado queda sin atribuir. Un resultado provisional aún no es definitivo.
+
+La ventana no es el período del informe, la retención ni el ajuste propio de Google/Meta. Guarda la vinculación y publica la política antes de recoger los eventos relevantes.
+
+Iconos de conversión de sesión, logros y conversiones del proveedor tienen fuentes y significado diferentes; sus recuentos pueden diferir correctamente.
+
+Siguiente: [campañas](/es/widget/campaigns), [CRM](/es/integrations/crm-webhooks), [comparación de objetivos](/es/integrations/advertising).

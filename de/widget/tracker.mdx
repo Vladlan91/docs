@@ -1,249 +1,58 @@
 ---
-title: Dashboard
-sidebarTitle: Dashboard
-description: "Echtzeit-Analyse-Dashboard mit KPIs, Traffic-Diagrammen, geografischen Daten und Kampagnen-Performance"
+title: "Website-Tracking"
+description: "Sitzungen, Ziele, Werbung und CRM-Ergebnisse in einem Ablauf."
 ---
 
-## Ueberblick
-
-Der Revol Tracker ueberwacht die Besucheraktivitaet auf Ihrer Website. Er erfasst Sitzungsdaten, Seitenaufrufe, benutzerdefinierte Ereignisse und Kampagnenzuordnung — alles ueber dasselbe Skript, das auch das Chat-Widget betreibt. Kein zusaetzlicher Code erforderlich.
-
-Das Dashboard bietet einen Echtzeit-Ueberblick ueber den Traffic und das Besucherverhalten auf Ihrer Website. Die Daten werden automatisch alle **60 Sekunden** aktualisiert.
+Revol verknüpft Websiteverhalten mit Gesprächen, Leads und Aufträgen. Installieren Sie das [Widget- und Tracker-Skript](/de/widget/installation) des Unternehmens und öffnen Sie **Tracking** im zugehörigen Workspace.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/tracker-analitiks-light.png" alt="Tracker-Analyse-Dashboard" />
-  <img className="hidden dark:block" src="/images/tracker-analitiks-dark.png" alt="Tracker-Analyse-Dashboard" />
+  <img className="block dark:hidden" src="/images/tracking-session-crm-light.png" alt="Revol — CRM &amp; session" />
+  <img className="hidden dark:block" src="/images/tracking-session-crm-dark.png" alt="Revol — CRM &amp; session" />
 </Frame>
 
-### Datenverfuegbarkeit
+*Englische Oberfläche mit Demonstrationsdaten. Die Bilder folgen dem hellen oder dunklen Dokumentationsdesign.*
 
-Analysedaten werden in monatlichen Partitionen gespeichert und basierend auf Ihrem Tarif automatisch bereinigt:
+## Arbeitsbereiche
 
-| Tarif | Datenaufbewahrung |
+| Registerkarte | Verwendung |
 |---|---|
-| Free | 3 Monate |
-| Premium | 12 Monate |
-| Professional | 24 Monate |
+| Dashboard | Sitzungen, Besucher, eingegangene Formulare, Sitzungen mit Conversion, Trends und Kampagnenergebnisse. |
+| Ziele | Geschäftsregeln veröffentlichen, Erfolge und Attribution prüfen. |
+| Kampagnen | Links und Quellen sowie Google-/Meta-Berichte. |
+| Sitzungen | Einzelbesuch mit Seiten- und Ereignisverlauf. |
+| Ereignisse | Beobachtete Aktionen und Conversion-Markierung für Sitzungsanalysen. |
+| Trigger | Reaktionen auf Nutzerverhalten. |
+| Aktivitätsprotokoll | Ereignisse mit Filtern und Seitennavigation. |
+| Rufnummerntausch | Kampagnenabhängige Telefonnummern. |
 
-### Filter
+## Vom Besuch zum Verkauf
 
-Verwenden Sie Filter, um die Dashboard-Daten einzugrenzen:
+1. [Tracking-Kampagne](/de/widget/campaigns) erstellen und bezahlten Traffic dem echten Werbekonto und der Kampagne zuordnen.
+2. Ereignisse wie Produktansicht, Formularbeginn und angenommene Bestellung definieren; das passende Ereignis als Conversion markieren.
+3. [Ziel und Attributionsrichtlinie](/de/widget/goals) vor den gewünschten Ereignissen veröffentlichen.
+4. Gespeicherte CRM-Aufträge und bestätigte Zahlungen per [Server-Webhook](/de/integrations/crm-webhooks) senden.
+5. Leadquelle und Sitzung prüfen, dann Kosten mit dem Ziel in [Werbeberichten](/de/integrations/advertising) vergleichen.
 
-**Schnelle Periodenauswahl:**
+In diesem Auftragsfluss erstellt das Browserereignis allein keinen CRM-Lead. Maßgeblich ist das signierte Auftragsereignis des Servers.
 
-| Zeitraum | Beschreibung |
-|---|---|
-| **24h** | Letzte 24 Stunden |
-| **7d** | Letzte 7 Tage (Standard) |
-| **30d** | Letzte 30 Tage |
-| **90d** | Letzte 90 Tage |
+## Zähler verstehen
 
-**Erweiterte Filter** (Dropdown):
+**Sitzungen mit Conversion** zählt Sitzungen mit einem markierten Ereignis. Eine Sitzung kann mehrere Ereignisse und Zielerfolge enthalten. Ziele haben eigene Quellen, Versionen und Wiederholungsregeln; die Zahlen müssen nicht übereinstimmen.
 
-| Filter | Beschreibung |
-|---|---|
-| **Geraet** | Desktop, Mobil oder Tablet |
-| **Land** | Nach Land filtern (2-Buchstaben-ISO-Code) |
-| **Quelle** | UTM-Quelle (z.B. google, facebook) |
-| **Seiten-URL** | Nach bestimmter Seite filtern |
-| **Browser** | Chrome, Firefox, Safari, usw. |
-| **Betriebssystem** | Windows, macOS, iOS, Android, usw. |
-| **Absprung** | Nur abgesprungene oder nicht abgesprungene Sitzungen anzeigen |
-| **Kampagne** | Aus Ihrer Kampagnenliste auswaehlen |
-| **Medium** | cpc, organic, social, email, referral |
-| **Datum von** | Benutzerdefiniertes Startdatum |
-| **Datum bis** | Benutzerdefiniertes Enddatum |
+**Weniger als zwei Seitenaufrufe** beschreibt die Seitenzahl. Eine Bestellung auf einer Produktseite kann gleichzeitig diese Markierung und ein Conversion-Symbol haben.
 
-<Tip>
-  Ohne Filter verwendet das Dashboard voraggregierte Daten fuer schnelles Laden. Bei angewendeten Filtern wird auf Rohabfragen umgeschaltet, um genaue Ergebnisse zu liefern — dies kann etwas laenger dauern.
-</Tip>
+Ein registrierter Auftrag ist keine Zahlung. Das Ziel für bezahlte Aufträge misst bestätigte Käufe; Zahlungs- und Erstattungsfakten dienen der Finanzberichterstattung. Ein Kunde kann mehrere Sitzungen und Aufträge besitzen.
 
----
+## Kundenverlauf
 
-## KPI-Karten
+Direkt oder über eine Kampagne geöffnete Sitzungen zeigen denselben Verlauf und dieselben CRM-Daten. Der Kopfbereich verlinkt CRM-Datensätze; Details zeigen Betrag sowie Auftrags- und Zahlungsstatus. Quellen und Sitzungen stehen in der Leadkarte bei den Metadaten.
 
-Die obere Reihe zeigt 6 wichtige Leistungskennzahlen. Jede Karte zeigt den aktuellen Wert, einen **Trendprozentsatz** im Vergleich zum vorherigen Zeitraum gleicher Laenge und ein **7-Tage-Sparkline**-Diagramm.
+Berichte hängen von Unternehmen, Zeitraum und vorhandenen Daten ab. Nutzen Sie serverseitige Filter und Seitennavigation für große Listen. Tracking ersetzt keine CRM-Zustellwarteschlange oder Finanzbuchung.
 
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-kpi-light.png" alt="KPI-Karten" />
-  <img className="hidden dark:block" src="/images/tracker-kpi-dark.png" alt="KPI-Karten" />
-</Frame>
+Weiter: [Sitzungen](/de/widget/sessions), [Ziele](/de/widget/goals), [Kampagnen](/de/widget/campaigns).
 
-### Sitzungen
+## Dashboardfilter und Diagramme
 
-Gesamtanzahl der Besuchersitzungen im ausgewaehlten Zeitraum. Eine Sitzung beginnt, wenn ein Besucher Ihre Website laedt, und endet nach 30 Minuten Inaktivitaet oder wenn er die Seite verlaesst.
+Wählen Sie 24 Stunden, 7, 30 oder 90 Tage oder Datumsgrenzen über **+ Filter**. Weitere Filter betreffen Gerät, Land, Quelle, URL, Browser, Betriebssystem, Kampagne und Medium. Aktive Filter erscheinen als entfernbare Chips.
 
-**Berechnung:** `COUNT(*)` aller Sitzungen im Zeitraum.
-
-### Einzelbesucher
-
-Anzahl der eindeutigen Besucher, identifiziert durch ein einzigartiges Browser-Token. Eine Person, die Ihre Website 5-mal besucht = 1 Einzelbesucher, aber 5 Sitzungen.
-
-**Berechnung:** `COUNT(DISTINCT guest_token)` aus Sitzungen.
-
-### Absprungrate
-
-Prozentsatz der Sitzungen, in denen der Besucher nur eine Seite angesehen und ohne weitere Interaktion verlassen hat. Eine niedrigere Absprungrate deutet im Allgemeinen auf besseres Engagement hin.
-
-**Berechnung:** `(Sitzungen mit 1 Seitenaufruf / Gesamtsitzungen) × 100%`
-
-<Note>
-  Der Trendpfeil fuer die Absprungrate ist **invertiert** — ein Rueckgang (gruener Pfeil) bedeutet Verbesserung, waehrend ein Anstieg (roter Pfeil) bedeutet, dass mehr Besucher nach einer Seite abspringen.
-</Note>
-
-### Durchschn. Dauer
-
-Durchschnittliche Zeit, die Besucher pro Sitzung auf Ihrer Website verbringen, angezeigt in Sekunden oder Minuten.
-
-**Berechnung:** `AVG(duration_seconds)` ueber alle Sitzungen.
-
-### Seiten / Besuch
-
-Durchschnittliche Anzahl der pro Sitzung angesehenen Seiten. Hoehere Werte deuten darauf hin, dass Besucher mehr Ihrer Inhalte erkunden.
-
-**Berechnung:** `AVG(pages_visited)` ueber alle Sitzungen.
-
-### Conversions
-
-Anzahl der eindeutigen Sitzungen, die mindestens ein als **Conversion-Ziel** markiertes Ereignis ausgeloest haben. Sie definieren im Ereignisse-Tab, welche Ereignisse als Conversions zaehlen.
-
-**Berechnung:** `COUNT(DISTINCT session_id)`, wobei die Sitzung mindestens ein Ereignis mit `is_conversion = true` enthaelt.
-
-<Tip>
-  Um Conversions einzurichten, gehen Sie zum **Ereignisse**-Tab, erstellen oder bearbeiten Sie ein Ereignis und aktivieren Sie den Schalter **"Conversion-Ziel"**. Jeder Ereignistyp kann eine Conversion sein — Formulareinreichungen, Schaltflaechenklicks, Seitenaufrufe oder benutzerdefinierte Ereignisse.
-</Tip>
-
----
-
-## Sitzungen im Zeitverlauf
-
-Ein Flaechendiagramm, das Traffic-Trends ueber den ausgewaehlten Zeitraum zeigt. Zwei ueberlagerte Linien:
-
-- **Sitzungen** — Gesamtsitzungen pro Tag
-- **Besucher** — Einzelbesucher pro Tag
-
-Verwenden Sie dies, um Traffic-Spitzen, Trends und die Luecke zwischen Gesamtbesuchen und Einzelbesuchern (Wiederholungsbesuchsrate) zu identifizieren.
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-sessions-chart-light.png" alt="Sitzungen im Zeitverlauf Diagramm" />
-  <img className="hidden dark:block" src="/images/tracker-sessions-chart-dark.png" alt="Sitzungen im Zeitverlauf Diagramm" />
-</Frame>
-
-## Neue vs. wiederkehrende Besucher
-
-Ein Ringdiagramm, das die Aufteilung zeigt zwischen:
-
-- **Neue Besucher** — Erstbesucher (nur 1 Sitzung insgesamt)
-- **Wiederkehrende Besucher** — Besucher, die bereits auf Ihrer Website waren (2+ Sitzungen)
-
-Eine gesunde Mischung haengt von Ihrem Geschaeft ab: Inhaltsseiten streben mehr wiederkehrende Besucher an, waehrend werbegetriebene Landingpages ueberwiegend neue Besucher erwarten.
-
----
-
-## Top-Seiten
-
-Eine Tabelle der 10 meistbesuchten Seiten mit:
-
-| Spalte | Beschreibung |
-|---|---|
-| **Seiten-URL** | Der Seitenpfad |
-| **Aufrufe** | Gesamtzahl der Seitenaufrufe |
-| **Durchschn. Zeit** | Durchschnittliche Verweildauer auf der Seite (Millisekunden in lesbares Format konvertiert) |
-| **Durchschn. Scrolltiefe** | Durchschnittlicher Scroll-Tiefenprozentsatz — wie weit Besucher nach unten scrollen |
-
-Verwenden Sie dies, um Ihre beliebtesten Inhalte und Seiten zu identifizieren, auf denen Besucher am meisten (oder am wenigsten) interagieren.
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-top-pages-light.png" alt="Top-Seiten-Tabelle" />
-  <img className="hidden dark:block" src="/images/tracker-top-pages-dark.png" alt="Top-Seiten-Tabelle" />
-</Frame>
-
-## Traffic-Quellen
-
-Top 15 Traffic-Quellen nach Besucherzahl, mit Quell-Logos (Google, Facebook, TikTok, usw.) und Metriken:
-
-| Spalte | Beschreibung |
-|---|---|
-| **Quelle** | Herkunft des Besuchers (utm_source oder Referrer) |
-| **Besucher** | Anzahl der Einzelbesucher aus dieser Quelle |
-| **Absprungrate** | Prozentsatz der Einzelseiten-Sitzungen aus dieser Quelle |
-
-Sitzungen ohne Quelle werden als **"direkt"** gruppiert (eingegebene URL oder Lesezeichen).
-
----
-
-## Besucher-Globus
-
-Eine interaktive 3D-Globus-Visualisierung, die zeigt, woher Ihre Besucher kommen. Laender mit mehr Traffic erscheinen als hellere Hotspots.
-
-## Alle Laender
-
-Eine detaillierte Laenderliste mit:
-
-| Spalte | Beschreibung |
-|---|---|
-| **Land** | Flaggen-Symbol und Laendername |
-| **Sitzungen** | Gesamtsitzungen aus diesem Land |
-| **Einzelbesucher** | Eindeutige Besucher aus diesem Land |
-
-Der Globus und die Laenderliste verwenden die IP-basierte Geolokalisierungsdaten der Besucher.
-
----
-
-## Sitzungsdauer
-
-Ein Histogramm, das zeigt, wie lange Besucher auf Ihrer Website bleiben, aufgeteilt in 6 Gruppen:
-
-| Gruppe | Beschreibung |
-|---|---|
-| **0–10s** | Sehr kurze Besuche (wahrscheinlich Abspruenge) |
-| **10–30s** | Schnelle Blicke |
-| **30–60s** | Kurze Besuche |
-| **1–3 Min.** | Maessiges Engagement |
-| **3–10 Min.** | Gutes Engagement |
-| **10+ Min.** | Intensives Engagement |
-
-## Scrolltiefe
-
-Ein Histogramm, das zeigt, wie weit Besucher auf Ihren Seiten scrollen, in 4 Gruppen:
-
-| Gruppe | Beschreibung |
-|---|---|
-| **0–25%** | Hat nur den oberen Teil der Seite gesehen |
-| **25–50%** | Bis zur Mitte gescrollt |
-| **50–75%** | Den groessten Teil der Seite gelesen |
-| **75–100%** | Das Ende erreicht |
-
-Nutzen Sie dies, um zu verstehen, ob Besucher Ihren gesamten Inhalt lesen oder fruehzeitig abbrechen.
-
-## Stuendlicher Traffic
-
-Ein 24-Stunden-Balkendiagramm, das die Sitzungsverteilung nach Tageszeit (0–23) zeigt. Identifiziert Spitzenverkehrszeiten — nuetzlich fuer die Planung von Kampagnen, die Personalplanung im Support oder die Veroeffentlichung von Inhalten.
-
----
-
-## Top-Ereignisse
-
-Ein Balkendiagramm der 6 am haeufigsten ausgeloesten Ereignisdefinitionen. Ereignisse sind benutzerdefinierte Aktionen, die Sie im Ereignisse-Tab definieren (Klicks, Formulareinreichungen, Scroll-Trigger usw.).
-
-## Trigger-Aktivitaet
-
-Ein Balkendiagramm der 6 aktivsten Trigger. Trigger sind automatisierte Aktionen (Popups, Overlays, Hinweise), die basierend auf von Ihnen definierten Besucherverhaltensregeln im Trigger-Tab ausgeloest werden.
-
----
-
-## Kampagnen-Performance
-
-Eine Tabelle der Top-10-Kampagnen plus einer **(Direkt / Organisch)**-Zeile fuer nicht zugeordneten Traffic:
-
-| Spalte | Beschreibung |
-|---|---|
-| **Kampagne** | Kampagnenname (aus UTM-Parametern oder manuell erstellt) |
-| **Sitzungen** | Gesamtsitzungen, die dieser Kampagne zugeordnet sind |
-| **Ereignisse** | Anzahl der erfassten Ereignisse in Kampagnensitzungen |
-| **Trigger** | Anzahl der Trigger-Aktivierungen in Kampagnensitzungen |
-| **Rufnummerntausch** | Telefonnummer-Substitutionsereignisse |
-| **Absprungrate** | % der Einzelseiten-Sitzungen |
-| **Durchschn. Dauer** | Durchschnittliche Sitzungsdauer in Sekunden |
-| **Konversationen** | Anzahl der gestarteten Chat-Konversationen |
-| **Conversion-Rate** | % der Sitzungen mit mindestens einem Conversion-Ereignis |
+Diagramme zeigen Sitzungen im Zeitverlauf, neue/wiederkehrende Besucher, Quellen, Länder, Seiten, Dauer, Scrolltiefe und aktive Stunden. Ereignis- und Triggerdiagramme fassen Aktionen zusammen. Die Kampagnentabelle vergleicht Sitzungen, Ereignisse, Trigger, Rufnummerntausch, Gespräche und den Conversion-Sitzungsanteil. Seitenaufrufe, Ereignisse und eindeutige Sitzungen sind unterschiedliche Einheiten.

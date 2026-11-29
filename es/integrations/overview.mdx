@@ -1,129 +1,40 @@
 ---
-title: Descripción General de Integraciones
-sidebarTitle: Descripción General
-description: "Conecte agentes de IA a canales de comunicación, herramientas de productividad y plataformas publicitarias"
+title: "Integraciones"
+description: "Conecta el CRM, los canales de comunicación, las cuentas publicitarias y las herramientas externas."
 ---
 
+Las integraciones de Revol pertenecen a una empresa. Selecciona la empresa antes de crear la conexión. Sus permisos determinan qué miembros del equipo y agentes pueden utilizarla.
+
 <Frame>
-  <img className="block dark:hidden" src="/images/integrations-overview-light.png" alt="Descripción general de integraciones" />
-  <img className="hidden dark:block" src="/images/integrations-overview-dark.png" alt="Descripción general de integraciones" />
+  <img className="block dark:hidden" src="/images/integrations-overview-light.png" alt="Catálogo con webhooks entrantes y salientes" />
+  <img className="hidden dark:block" src="/images/integrations-overview-dark.png" alt="Catálogo con webhooks entrantes y salientes" />
 </Frame>
 
-## ¿Qué Son las Integraciones?
+*Interfaz en inglés con datos demostrativos. Las capturas siguen el tema claro u oscuro de la documentación.*
 
-Las integraciones conectan sus agentes de IA a servicios externos — para que puedan contestar llamadas telefónicas, responder en mensajeros, enviar correos electrónicos, crear documentos y obtener datos de analíticas. Cada integración le da a su agente un conjunto de **herramientas** que puede invocar durante las conversaciones.
+## Elige la conexión
 
-Para trabajar con Revol desde ChatGPT o Claude, sigue la [guía de conexión MCP](/es/integrations/mcp). La configuración empieza en el asistente y utiliza OAuth de Revol.
+| Conexión | Dirección y finalidad |
+|---|---|
+| [Webhook entrante](/es/integrations/webhook) | Tu CRM o servidor envía eventos a Revol. Los escenarios crean o actualizan leads y pedidos, y registran pagos y reembolsos. |
+| [Webhook saliente](/es/integrations/webhook#webhook-saliente) | Revol envía JSON a tu sistema cuando se invoca la herramienta del webhook. |
+| [Servidor MCP](/es/integrations/mcp) | Un agente utiliza las herramientas que ofrece tu sistema externo. |
+| [Google Ads y Meta Ads](/es/integrations/advertising) | Conecta cuentas publicitarias, consulta campañas y compara resultados con objetivos de Revol. |
+| [Google Workspace](/es/integrations/google-workspace) | Correo, calendario y archivos para las herramientas del agente. |
+| [Mensajería](/es/integrations/messengers) | Recibe y gestiona conversaciones de los canales conectados. |
+| [Telefonía](/es/integrations/voip) | Conecta proveedores de telefonía compatibles. |
 
-## Integraciones Disponibles
+## Añade una conexión
 
-<CardGroup cols={2}>
-  <Card title="Telefonía" icon="phone" href="/integrations/voip">
-    Twilio, Ringostat, Binotel — llamadas telefónicas y SMS potenciados por IA
-  </Card>
-  <Card title="Mensajeros" icon="comments" href="/integrations/messengers">
-    Telegram, WhatsApp, Instagram DM, Facebook Messenger
-  </Card>
-  <Card title="Google Workspace" icon="google" href="/integrations/google-workspace">
-    Gmail, Docs, Sheets, Drive, Calendar, Meet
-  </Card>
-  <Card title="Campañas Publicitarias" icon="chart-line" href="/integrations/advertising">
-    Google Ads, Facebook Ads — analíticas y gestión de campañas
-  </Card>
-  <Card title="Webhook Personalizado" icon="webhook" href="/integrations/webhook">
-    Envíe datos de leads a cualquier CRM o sistema externo
-  </Card>
-</CardGroup>
+1. Abre **Integraciones → Añadir integración** y selecciona el tipo.
+2. Selecciona la empresa receptora, asigna un nombre claro y completa la configuración. OAuth permite autorizar y elegir una cuenta; los webhooks utilizan una URL y una clave de firma.
+3. Abre la conexión guardada y comprueba su estado y ajustes.
+4. Activa las herramientas que necesite el agente. Los escenarios entrantes funcionan independientemente del agente y no necesitan MCP.
 
-## Cómo Funciona
+Para conectar un CRM, utiliza la [guía con prompt de implementación](/es/integrations/crm-webhooks): entrega en segundo plano, eventos, correspondencia de campos y comprobación del pedido en Revol.
 
-Cada integración sigue el mismo patrón:
+## Comprueba el flujo completo
 
-<Steps>
-  <Step title="Conectar">
-    Agregue una integración desde la página de Integraciones. Dependiendo del proveedor, ingrese credenciales API (VoIP, Telegram) o pase por OAuth (Google, Meta).
-  </Step>
-  <Step title="Verificar">
-    Revol prueba sus credenciales contra la API del proveedor y obtiene los recursos disponibles (números de teléfono, información del bot, cuentas conectadas).
-  </Step>
-  <Step title="Provisionar Herramientas">
-    Después de la verificación, Revol crea automáticamente **herramientas del agente** basadas en el tipo de integración. Por ejemplo, conectar Gmail le da a sus agentes `send_email`, `read_inbox`, `search_emails` y otras herramientas.
-  </Step>
-  <Step title="Asignar al Agente">
-    En la pestaña **Herramientas** del agente, habilite las herramientas que necesita. Luego agréguelas a los nodos del workflow — el agente puede invocar estas herramientas durante conversaciones mediante llamada de funciones del LLM.
-  </Step>
-</Steps>
+Guardar una conexión y validar su configuración son los primeros pasos. Envía un evento de prueba identificado, abre **Registro → Detalles** y comprueba el lead y el pedido. Para publicidad, abre **Seguimiento → Campañas → Publicidad** y revisa la sincronización y el período.
 
-## Métodos de Autenticación
-
-| Método | Usado por | Cómo funciona |
-|---|---|---|
-| **Clave API / Token** | Twilio, Ringostat, Binotel, Telegram | Ingrese credenciales en el asistente. Se almacenan cifradas en la base de datos. |
-| **Google OAuth 2.0** | Gmail, Docs, Sheets, Drive, Calendar, Meet, Google Ads | Haga clic en "Conectar con Google", autorice en la pantalla de consentimiento. Revol almacena un token de actualización y renueva automáticamente los tokens de acceso. |
-| **Meta OAuth** | WhatsApp, Instagram, Facebook Messenger, Facebook Ads | Haga clic en "Conectar con Meta", autorice vía Meta. Revol intercambia el código por un token de larga duración (~60 días). |
-| **URL de Webhook** | Webhook Personalizado | No se necesita autenticación — usted proporciona la URL destino y encabezados opcionales. |
-
-## Canales
-
-Un **canal** es la conexión entre una integración y un agente de IA específico. Una integración (por ejemplo, su cuenta de Twilio) puede servir a múltiples agentes a través de canales separados.
-
-Tipos de canales disponibles:
-
-| Canal | Requiere Integración | Descripción |
-|---|---|---|
-| **Widget Web** | No | Widget de chat integrado para su sitio web |
-| **Teléfono** | Integración VoIP | Llamadas de voz entrantes/salientes y SMS |
-| **Telegram** | Integración Telegram | Mensajes de bot en Telegram |
-| **WhatsApp** | Integración WhatsApp | Mensajes de WhatsApp Business |
-| **Instagram** | Integración Instagram | Mensajes Directos de Instagram |
-
-Para configurar un canal, vaya a la pestaña **Canales** del agente, seleccione el tipo de canal y elija qué integración usar.
-
-## Seguridad de Webhooks
-
-Todos los endpoints de webhook entrantes (llamadas VoIP, mensajes de mensajeros) están protegidos con:
-
-- **Validación de firma** — verificación criptográfica de la autenticidad de la solicitud por proveedor
-- **Idempotencia** — detección de webhooks duplicados para prevenir procesamiento doble
-- **Limitación de velocidad** — 120 solicitudes por minuto por canal
-- **Lista de IPs permitidas** — donde lo soporte el proveedor (por ejemplo, Binotel)
-
-## Todas las Integraciones
-
-| Integración | Categoría | Autenticación | Herramientas |
-|---|---|---|---|
-| Twilio | Telefonía | Clave API | 3 herramientas — llamadas, SMS, historial de llamadas |
-| Ringostat | Telefonía | Clave API | 2 herramientas — llamadas, historial de llamadas |
-| Binotel | Telefonía | Clave API | 2 herramientas — llamadas, historial de llamadas |
-| Telegram | Mensajero | Token de Bot | 6 herramientas — mensajes, archivos, historial, editar, eliminar |
-| WhatsApp Business | Mensajero | Meta OAuth | 6 herramientas — mensajes, plantillas, multimedia, historial |
-| Instagram DM | Mensajero | Meta OAuth | 6 herramientas — mensajes, multimedia, historial, comentarios |
-| Facebook Messenger | Mensajero | Meta OAuth | 6 herramientas — mensajes, plantillas, multimedia, botones |
-| Gmail | Productividad | Google OAuth | 6 herramientas — enviar, leer, buscar, responder, borradores |
-| Google Docs | Productividad | Google OAuth | 5 herramientas — crear, leer, agregar, buscar, exportar |
-| Google Sheets | Productividad | Google OAuth | 7 herramientas — leer, escribir, agregar, buscar, crear |
-| Google Drive | Productividad | Google OAuth | 8 herramientas — listar, buscar, subir, compartir, carpetas |
-| Google Calendar | Productividad | Google OAuth | 6 herramientas — eventos, disponibilidad, horarios libres |
-| Google Meet | Productividad | Google OAuth | 1 herramienta — crear enlace de reunión |
-| Google Ads | Publicidad | Google OAuth | 3 herramientas — campañas, palabras clave, pausar |
-| Facebook Ads | Publicidad | Meta OAuth | 4 herramientas — campañas, conjuntos de anuncios, insights, pausar |
-| Webhook Personalizado | CRM | URL | 2 herramientas — enviar payload, probar conexión |
-
-**Total: 67 herramientas de agente** en 16 integraciones.
-
-## Próximos Pasos
-
-<CardGroup cols={2}>
-  <Card title="Configuración VoIP" icon="phone" href="/integrations/voip">
-    Conecte Twilio, Ringostat o Binotel para llamadas telefónicas con IA
-  </Card>
-  <Card title="Configuración de Mensajeros" icon="comments" href="/integrations/messengers">
-    Conecte Telegram, WhatsApp, Instagram o Facebook
-  </Card>
-  <Card title="Google Workspace" icon="google" href="/integrations/google-workspace">
-    Conecte Gmail, Docs, Sheets, Drive, Calendar, Meet
-  </Card>
-  <Card title="Publicidad" icon="chart-line" href="/integrations/advertising">
-    Conecte Google Ads o Facebook Ads
-  </Card>
-</CardGroup>
+Recibir un pedido, observar un evento web, leer un informe publicitario y llamar a MCP son operaciones distintas. El [seguimiento](/es/widget/tracker) relaciona la sesión del cliente con su resultado en el CRM.

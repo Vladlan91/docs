@@ -1,0 +1,46 @@
+---
+title: "Cele i atrybucja"
+description: "Mierz wyniki biznesowe według opublikowanych reguł i jawnej atrybucji."
+---
+
+W **Śledzenie → Cele** określ, co liczy się jako wynik biznesowy. Przyjęte zdarzenie lub zmiana CRM tworzy osiągnięcie według opublikowanej wersji reguły.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/tracker-goals-light.png" alt="Cele i 30-dniowe okno atrybucji" />
+  <img className="hidden dark:block" src="/images/tracker-goals-dark.png" alt="Cele i 30-dniowe okno atrybucji" />
+</Frame>
+
+*Interfejs angielski z danymi demonstracyjnymi. Zrzuty dostosowują się do jasnego lub ciemnego motywu dokumentacji.*
+
+## Źródła
+
+| Źródło | Co jest liczone |
+|---|---|
+| Zdarzenie przeglądarki | Przyjęte zdarzenie skonfigurowanej definicji. |
+| Formularz serwerowy | Przyjęte i zapisane zgłoszenie. |
+| Status CRM | Zapisane przejście leada do wybranego statusu. |
+| Zamówienie CRM | Rejestracja zamówienia. |
+| Opłacone zamówienie CRM | Pełna płatność potwierdzona przez menedżera lub obsługiwany snapshot, raz na zamówienie. |
+
+Status klienta nie dowodzi płatności, a kliknięcie nie potwierdza wpływu pieniędzy. Cele źródeł płatności i potwierdzony przychód korzystają z serwerowych faktów finansowych tam, gdzie są włączone.
+
+## Publikacja
+
+1. Utwórz cel, nazwij wynik i wybierz źródło oraz konkretną definicję/stan.
+2. Wybierz dostępną regułę powtórzeń: każde zdarzenie lub raz na sesję, leada bądź zamówienie. Kombinacje zależą od źródła.
+3. Ustaw wartość i strefę, gdy dostępne, i opublikuj.
+4. W osiągnięciach sprawdź wynik, wersję oraz atrybucję.
+
+Edycja tworzy nową wersję, nie przepisuje poprzednich osiągnięć. Źródło i reguła powtórzeń są stałe — ich zmiana wymaga innego celu. Wyłączenie zachowuje historię. Publikacja nie przelicza dawnych zdarzeń.
+
+## Okno atrybucji
+
+Opublikuj politykę ostatniego kontaktu innego niż bezpośredni z wybranym oknem. Dla 30 dni osiągnięcie 30 listopada może otrzymać atrybucję kwalifikującego kontaktu z poprzednich 30 dni. Późniejsza wizyta bezpośrednia nie usuwa automatycznie wcześniejszego kontaktu reklamowego.
+
+Wymagana jest właściwa firma, zweryfikowane powiązanie CRM/sesji i jawne mapowanie reklamy. Inaczej wynik pozostaje bez atrybucji. Wynik wstępny nie jest jeszcze ostateczny.
+
+Okno nie jest okresem raportu, retencją ani ustawieniem Google/Meta. Zapisz mapowanie i opublikuj politykę przed zbieraniem zdarzeń.
+
+Ikony konwersji sesji, osiągnięcia celów i konwersje dostawcy mają różne źródła oraz znaczenie i mogą mieć różne liczby.
+
+Dalej: [mapowanie kampanii](/pl/widget/campaigns), [CRM](/pl/integrations/crm-webhooks), [porównanie wyników](/pl/integrations/advertising).

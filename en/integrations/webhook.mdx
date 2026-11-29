@@ -1,84 +1,119 @@
 ---
-title: Custom Webhook
-sidebarTitle: Webhook
-description: "Send lead data to any CRM or external system via HTTP"
+title: "Incoming and outgoing webhooks"
+description: "Receive CRM events, configure scenarios and send signed JSON from Revol."
 ---
 
-## Overview
+## Incoming webhook
 
-Custom Webhook is the simplest integration — it sends HTTP requests to any URL you specify. Use it to push lead data to a CRM, trigger automations in Zapier/Make, or connect to any system with an API.
+An incoming webhook receives a server event and runs the scenarios configured for that connection. It can find or create a lead, create or update an order, and register payment or refund facts.
 
-No OAuth, no SDK — just a target URL and optional headers.
+Open **Integrations → Add Integration → Incoming webhook**, select the company and name the connection. In **Settings**, copy the receiving URL and configure the signing key through **Manage access**. Keep the key on the sender's server.
 
-## Setup
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-settings-light.png" alt="Receiving URL, pause and access settings" />
+  <img className="hidden dark:block" src="/images/incoming-settings-dark.png" alt="Receiving URL, pause and access settings" />
+</Frame>
 
-<Steps>
-  <Step title="Add Integration">
-    Go to **Integrations** → **Add Integration** → select **Custom Webhook** from the CRM category.
-  </Step>
-  <Step title="Configure">
-    | Field | Required | Description |
-    |---|---|---|
-    | **Webhook URL** | Yes | The endpoint to send data to |
-    | **Webhook Secret** | No | Secret for HMAC-SHA256 request signing |
-    | **Headers** | No | Custom HTTP headers (JSON format, e.g., `Authorization: Bearer ...`) |
-  </Step>
-  <Step title="Test">
-    Click **Test Connection**. Revol sends a test payload and verifies the URL responds with a 2xx status.
-  </Step>
-</Steps>
+*English interface with demonstration data. Screenshots follow the documentation’s light or dark theme.*
 
-## Agent Tools
+The recipient is fixed by the connection. Sending another company ID in JSON does not grant access to that company. **Ready to receive** describes configuration readiness; **Last successful processing** confirms an actual processed event.
 
-| Tool | Description |
+## Scenarios
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenarios-light.png" alt="Incoming webhook scenarios" />
+  <img className="hidden dark:block" src="/images/incoming-scenarios-dark.png" alt="Incoming webhook scenarios" />
+</Frame>
+
+Choose **Add scenario** and follow the three steps:
+
+1. **Event** — name the scenario and paste a representative JSON event. Choose **Read fields**, then select the fields and conditions that identify this event. All conditions must match. A scenario for every event needs no conditions.
+2. **Actions** — add actions in their execution order. Select a field from the event, a fixed value, or an earlier action's result. Find the customer before creating an order; find the order before recording a payment.
+3. **Review** — run the draft against the example, review the proposed changes, then enable and save the scenario.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenario-editor-light.png" alt="Mapping event fields in the scenario editor" />
+  <img className="hidden dark:block" src="/images/incoming-scenario-editor-dark.png" alt="Mapping event fields in the scenario editor" />
+</Frame>
+
+| Action | What it does |
 |---|---|
-| `send_payload` | Send structured JSON data (lead info, form data) to the webhook URL. Signed with HMAC-SHA256 if a secret is configured. |
-| `test_connection` | Verify the webhook URL is reachable and responds correctly |
+| Find or create lead | Searches by external identity, then normalized phone. Ambiguous matches stop processing. A new lead needs a name. |
+| Update lead | Updates the selected lead's name, phone, comment or status. |
+| Find or create order | Uses the external order ID within this connection. A new order needs a lead, amount and explicit currency. Set **Create if not found** to **No** for lookup only. |
+| Update order | Updates amount, number, comment or operational status (`new`, `cancelled`). Currency stays unchanged. |
+| Record payment | Records a payment that has already happened, with its own external ID, amount, currency and timestamp. |
+| Record refund | Records a refund with its own ID and a reference to the original payment. |
 
-## Payload Format
+A payment action does not charge a card, and a refund action does not transfer money. Partial payments remain partial; a refund cannot exceed the available original payment amount. Financial facts with the same ID cannot be rewritten with different values.
 
-When an agent calls `send_payload`, Revol sends a POST request with a JSON body. The content is determined by the AI agent based on what information was collected during the conversation:
+### Mapping and order of changes
+
+Paths such as `payload.customer.phone` read the event. Paths such as `steps.customer.id` read an earlier action; use the actual step ID shown in your scenario. Fixed values retain their type: text `"1"` is different from number `1`.
+
+Use transformations for phone normalization, decimal amounts, dates, case conversion or array aggregation. **Minor units** converts integer cents to a decimal amount. Use an absolute date with a timezone. Wildcard paths can select arrays for aggregation; they do not create a separate order for each item.
+
+Scenarios that update a lead or order require the external record ID and a positive numeric revision. Older revisions are skipped. A different event with the same revision is a conflict. Keep payments and refunds in separate scenarios **without a revision cursor**, so a late financial fact is not discarded.
+
+All matching scenarios run from top to bottom in one transaction. If an action fails, the event's changes roll back. Editing a configuration affects newly received events; already accepted events retain their saved configuration version.
+
+## Preview without saving
+
+Paste an event in **Preview**, or load the demonstration example. Preview creates no records and makes no external calls. A negative ID represents a record that would be created. Review the action results and expandable technical details. Actual permissions and financial limits are checked again during real execution.
+
+## Journal and recovery
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-journal-light.png" alt="Event journal, filters and pagination" />
+  <img className="hidden dark:block" src="/images/incoming-journal-dark.png" alt="Event journal, filters and pagination" />
+</Frame>
+
+Use **+ Filter** to select a result and the period buttons to select the receiving period. Filters apply before server pagination. Open **Details** to inspect the version, attempts, results and links to the affected records.
+
+| Result | Meaning |
+|---|---|
+| Pending / Processing | Accepted and waiting, or currently running. |
+| Completed | Processing finished successfully. |
+| Conditions did not match | No scenario applied to this event. |
+| Stale revision | A more recent record revision has already been processed. |
+| Needs review | Processing needs investigation or correction. |
+
+After fixing the cause, use **Retry** when available. Retry retains the event ID and its saved configuration. If the payload or mapping itself needs correction, send a new event after saving the corrected scenario.
+
+A migrated CRM connection also has **History before migration**. Its successful receipts have separate order, lead and date filters. That history is not an error log.
+
+Completed raw request/response bodies are cleaned up after seven days. Event identities, processing results and historical receipts remain; the journal should not be used as the sender's only payload archive.
+
+## Pause and signing keys
+
+**Pause** keeps accepted work waiting and asks new requests to retry later. Resume the connection to continue. During key rotation, prepare the new key, update the sender and activate it in coordination. The URL stays the same. Revoking access stops the source. Never place the signing key in website JavaScript.
+
+The [CRM guide](/en/integrations/crm-webhooks) contains the exact request signature, response handling and a copy-ready implementation prompt.
+
+## Incoming limits and value handling
+
+A connection supports up to 10 scenarios, each with up to 20 conditions and 20 actions. The configuration limit is 64 KiB; an incoming object is limited to 256 KiB and JSON depth 32.
+
+Conditions support equality, inequality, existence and membership in a list. Mapping can supply a default for a missing/null field, then apply transformations and a value map. A value absent from a configured map is an error. Available transformations include `trim`, `lowercase`, `uppercase`, `phone_e164`, `phone_ua`, `decimal`, `minor_units`, `datetime`, `first`, `sum` and `join`. Keep international phones in E.164; select the Ukrainian transformation explicitly for local Ukrainian numbers.
+
+## Outgoing webhook
+
+Choose **Outgoing webhook**, enter a public HTTPS destination and configure a shared signing secret. Enable the webhook tool for the agent or workflow that will use it. An incoming scenario does not automatically create a reverse synchronization channel.
+
+The `send_payload` tool accepts an event name and a data object. Revol sends:
 
 ```json
 {
-  "event": "lead_captured",
-  "timestamp": "2026-03-07T14:30:00Z",
-  "company_id": 5,
-  "agent_id": 12,
-  "conversation_id": "conv_abc123",
-  "data": {
-    "name": "John Doe",
-    "email": "john@example.com",
-    "phone": "+380501234567",
-    "message": "Interested in Enterprise plan",
-    "source": "website_widget",
-    "utm_campaign": "spring_promo"
-  }
+  "event": "lead.qualified",
+  "data": { "event_id": "qualification-1042", "lead_id": 1042 },
+  "timestamp": "2026-11-20T10:30:00Z"
 }
 ```
 
-## Request Signing
+With a secret, the receiver verifies `X-Revol-Signature`:
 
-If you provide a **Webhook Secret**, every request is signed with HMAC-SHA256:
+```text
+t=<unix_seconds>,v0=<hex_hmac_sha256(secret, timestamp + "." + raw_body)>
+```
 
-- The signature is included in the `X-Webhook-Signature` header
-- Verify it on your server by computing `HMAC-SHA256(request_body, your_secret)` and comparing
-
-## Using in Workflow Nodes
-
-Webhook tools work like any other agent tool:
-
-1. Connect the webhook integration and test the URL
-2. Tools appear in the agent's **Tools** tab
-3. Add `send_payload` to a **custom node** in the workflow editor
-4. The LLM decides when to send data based on conversation context
-
-**Example workflow:** Agent collects lead information (name, email, phone, interest) → on conversation end, uses `send_payload` to push the data to your CRM.
-
-## Use Cases
-
-- **CRM integration** — Push qualified leads to Pipedrive, HubSpot, Salesforce, or any CRM with a webhook/API endpoint
-- **Zapier / Make** — Trigger multi-step automations from conversation events
-- **Slack / Discord** — Send notifications when high-value leads are captured
-- **Custom backend** — Call your own API to create orders, update records, or trigger internal workflows
-- **Analytics** — Send conversation outcomes to your data warehouse
+Compare signatures in constant time, enforce a timestamp tolerance and deduplicate using your business event ID. The compatibility header `X-Webhook-Signature` signs only the raw body; prefer the timestamped signature. Outgoing signatures differ from incoming webhook signatures. Use the explicit test tool to check delivery; saving a valid URL alone does not confirm that the receiver processed a request.

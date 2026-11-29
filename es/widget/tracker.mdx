@@ -1,249 +1,58 @@
 ---
-title: Panel de Control
-sidebarTitle: Panel de Control
-description: "Panel de analíticas en tiempo real con KPIs, gráficos de tráfico, datos geográficos y rendimiento de campañas"
+title: "Seguimiento del sitio"
+description: "Sesiones, objetivos, publicidad y resultados CRM en un mismo flujo."
 ---
 
-## Descripción General
-
-El Revol Tracker monitorea la actividad de los visitantes en su sitio web. Recopila datos de sesiones, páginas vistas, eventos personalizados y atribución de campañas — todo a través del mismo script que alimenta el widget de chat. No se necesita código adicional.
-
-El Panel de Control proporciona una visión en tiempo real del tráfico y el comportamiento de los visitantes de su sitio web. Los datos se actualizan automáticamente cada **60 segundos**.
+Revol relaciona comportamiento web con conversaciones, leads y pedidos. Instala el [script del widget y tracker](/es/widget/installation) de la empresa y abre **Seguimiento** en su espacio de trabajo.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/tracker-analitiks-light.png" alt="Panel de analíticas del tracker" />
-  <img className="hidden dark:block" src="/images/tracker-analitiks-dark.png" alt="Panel de analíticas del tracker" />
+  <img className="block dark:hidden" src="/images/tracking-session-crm-light.png" alt="Revol — CRM &amp; session" />
+  <img className="hidden dark:block" src="/images/tracking-session-crm-dark.png" alt="Revol — CRM &amp; session" />
 </Frame>
 
-### Disponibilidad de Datos
+*Interfaz en inglés con datos demostrativos. Las capturas siguen el tema claro u oscuro de la documentación.*
 
-Los datos de analíticas se almacenan en particiones mensuales y se limpian automáticamente según su plan:
+## Trabajo diario
 
-| Plan | Retención de Datos |
+| Pestaña | Uso |
 |---|---|
-| Free | 3 meses |
-| Premium | 12 meses |
-| Professional | 24 meses |
+| Panel | Sesiones, visitantes, formularios recibidos, sesiones con conversión, tendencias y resultados de campañas. |
+| Objetivos | Publicar reglas de negocio, revisar logros y atribución. |
+| Campañas | Enlaces y fuentes, además de informes Google/Meta. |
+| Sesiones | Visita individual y cronología de páginas y eventos. |
+| Eventos | Acciones observadas y marca de conversión para la analítica de sesiones. |
+| Disparadores | Reacciones al comportamiento. |
+| Registro de actividad | Eventos con filtros y paginación. |
+| Sustitución de teléfono | Números según campaña. |
 
-### Filtros
+## De la visita a la venta
 
-Use filtros para acotar los datos del panel de control:
+1. Crea una [campaña de seguimiento](/es/widget/campaigns) y vincula cuenta/campaña real para tráfico de pago.
+2. Configura eventos como vista de producto, inicio de formulario y pedido aceptado; marca el evento apropiado como conversión de sesión.
+3. Publica [objetivo y política de atribución](/es/widget/goals) antes de las acciones.
+4. Envía pedidos guardados y pagos confirmados mediante [webhook del servidor](/es/integrations/crm-webhooks).
+5. Comprueba fuente y sesión del lead; compara gasto con el objetivo en los [informes publicitarios](/es/integrations/advertising).
 
-**Selector rápido de período:**
+En este flujo, el evento del navegador no crea por sí solo el lead CRM. La fuente de sincronización es el evento de pedido firmado por el servidor.
 
-| Período | Descripción |
-|---|---|
-| **24h** | Últimas 24 horas |
-| **7d** | Últimos 7 días (predeterminado) |
-| **30d** | Últimos 30 días |
-| **90d** | Últimos 90 días |
+## Entiende los contadores
 
-**Filtros avanzados** (desplegable):
+**Sesiones con conversión** cuenta sesiones con un evento marcado. Una sesión puede tener varios eventos y logros. Cada objetivo tiene fuente, versión y regla de repetición propias; sus cifras pueden diferir.
 
-| Filtro | Descripción |
-|---|---|
-| **Dispositivo** | Escritorio, Móvil o Tableta |
-| **País** | Filtrar por país (código ISO de 2 letras) |
-| **Fuente** | Fuente UTM (por ejemplo, google, facebook) |
-| **URL de Página** | Filtrar por página específica |
-| **Navegador** | Chrome, Firefox, Safari, etc. |
-| **SO** | Windows, macOS, iOS, Android, etc. |
-| **Rebote** | Mostrar solo sesiones con o sin rebote |
-| **Campaña** | Seleccionar de su lista de campañas |
-| **Medio** | cpc, organic, social, email, referral |
-| **Fecha Desde** | Fecha de inicio personalizada |
-| **Fecha Hasta** | Fecha de fin personalizada |
+**Menos de dos páginas vistas** describe cantidad de páginas. Un cliente puede comprar en una sola página y tener esa etiqueta junto a la conversión.
 
-<Tip>
-  Sin filtros, el panel de control usa datos pre-agregados para una carga rápida. Cuando se aplican filtros, cambia a consultas directas para obtener resultados precisos — esto puede tardar un poco más.
-</Tip>
+Un pedido registrado no es un pago. El objetivo de pedido pagado mide la compra confirmada; los hechos de pago/reembolso sirven para los informes financieros. Un cliente puede tener varias sesiones y pedidos.
 
----
+## Historia del cliente
 
-## Tarjetas KPI
+Una sesión abierta directamente o desde una campaña muestra la misma cronología y CRM. La cabecera enlaza registros; los detalles muestran importe y estados de pedido/pago. Las fuentes y sesiones están junto a los metadatos del lead.
 
-La fila superior muestra 6 indicadores clave de rendimiento. Cada tarjeta muestra el valor actual, un **porcentaje de tendencia** comparado con el período anterior de igual duración, y un gráfico **sparkline de 7 días**.
+Los informes dependen de empresa, período y datos disponibles. Usa filtros del servidor y paginación para listas grandes. El tracker no sustituye la cola de entregas del CRM ni su registro financiero.
 
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-kpi-light.png" alt="Tarjetas KPI" />
-  <img className="hidden dark:block" src="/images/tracker-kpi-dark.png" alt="Tarjetas KPI" />
-</Frame>
+Siguiente: [sesiones](/es/widget/sessions), [objetivos](/es/widget/goals), [campañas](/es/widget/campaigns).
 
-### Sesiones
+## Filtros y gráficos del panel
 
-Número total de sesiones de visitantes en el período seleccionado. Una sesión comienza cuando un visitante carga su sitio web y termina después de 30 minutos de inactividad o cuando se va.
+Selecciona 24 horas, 7, 30 o 90 días, o límites de fecha mediante **+ Filtro**. También puedes filtrar dispositivo, país, fuente, URL, navegador, sistema, campaña y medio. Los filtros activos aparecen como etiquetas eliminables.
 
-**Cálculo:** `COUNT(*)` de todas las sesiones en el período.
-
-### Visitantes Únicos
-
-Número de visitantes distintos, identificados por un token único del navegador. Una persona que visita su sitio 5 veces = 1 visitante único pero 5 sesiones.
-
-**Cálculo:** `COUNT(DISTINCT guest_token)` de las sesiones.
-
-### Tasa de Rebote
-
-Porcentaje de sesiones donde el visitante vio solo una página y se fue sin más interacción. Una tasa de rebote más baja generalmente indica un mejor engagement.
-
-**Cálculo:** `(sesiones con 1 página vista / total de sesiones) × 100%`
-
-<Note>
-  La flecha de tendencia para la tasa de rebote está **invertida** — una disminución (flecha verde) significa mejora, mientras que un aumento (flecha roja) significa que más visitantes se van después de una página.
-</Note>
-
-### Duración Promedio
-
-Tiempo promedio que los visitantes pasan en su sitio web por sesión, mostrado en segundos o minutos.
-
-**Cálculo:** `AVG(duration_seconds)` en todas las sesiones.
-
-### Páginas / Visita
-
-Número promedio de páginas vistas por sesión. Valores más altos indican que los visitantes están explorando más su contenido.
-
-**Cálculo:** `AVG(pages_visited)` en todas las sesiones.
-
-### Conversiones
-
-Número de sesiones únicas que activaron al menos un evento marcado como **Objetivo de Conversión**. Usted define qué eventos cuentan como conversiones en la pestaña Eventos.
-
-**Cálculo:** `COUNT(DISTINCT session_id)` donde la sesión contiene al menos un evento con `is_conversion = true`.
-
-<Tip>
-  Para configurar conversiones, vaya a la pestaña **Eventos**, cree o edite un evento, y active el interruptor **"Objetivo de Conversión"**. Cualquier tipo de evento puede ser una conversión — envíos de formularios, clics en botones, páginas vistas o eventos personalizados.
-</Tip>
-
----
-
-## Sesiones a lo Largo del Tiempo
-
-Un gráfico de área que muestra las tendencias del tráfico durante el período seleccionado. Dos líneas superpuestas:
-
-- **Sesiones** — total de sesiones por día
-- **Visitantes** — visitantes únicos por día
-
-Use esto para identificar picos de tráfico, tendencias y la diferencia entre visitas totales y visitantes únicos (proporción de visitas repetidas).
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-sessions-chart-light.png" alt="Gráfico de sesiones a lo largo del tiempo" />
-  <img className="hidden dark:block" src="/images/tracker-sessions-chart-dark.png" alt="Gráfico de sesiones a lo largo del tiempo" />
-</Frame>
-
-## Nuevos vs Recurrentes
-
-Un gráfico de dona que muestra la división entre:
-
-- **Nuevos visitantes** — visitantes que llegan por primera vez (solo 1 sesión en total)
-- **Visitantes recurrentes** — visitantes que han estado en su sitio antes (2+ sesiones)
-
-Una mezcla saludable depende de su negocio: los sitios de contenido buscan más visitantes recurrentes, mientras que las páginas de destino impulsadas por publicidad esperan mayoritariamente nuevos visitantes.
-
----
-
-## Páginas Principales
-
-Una tabla de las 10 páginas más visitadas, mostrando:
-
-| Columna | Descripción |
-|---|---|
-| **URL de Página** | La ruta de la página |
-| **Vistas** | Conteo total de páginas vistas |
-| **Tiempo Promedio** | Tiempo promedio en la página (milisegundos convertidos a formato legible) |
-| **Scroll Promedio** | Porcentaje promedio de profundidad de scroll — qué tan abajo se desplazan los visitantes |
-
-Use esto para identificar su contenido más popular y las páginas donde los visitantes interactúan más (o menos).
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-top-pages-light.png" alt="Tabla de páginas principales" />
-  <img className="hidden dark:block" src="/images/tracker-top-pages-dark.png" alt="Tabla de páginas principales" />
-</Frame>
-
-## Fuentes de Tráfico
-
-Las 15 principales fuentes de tráfico por cantidad de visitantes, con logotipos de fuentes (Google, Facebook, TikTok, etc.) y métricas:
-
-| Columna | Descripción |
-|---|---|
-| **Fuente** | De dónde vino el visitante (utm_source o referrer) |
-| **Visitantes** | Conteo de visitantes únicos de esta fuente |
-| **Tasa de Rebote** | Porcentaje de sesiones de una sola página desde esta fuente |
-
-Las sesiones sin fuente se agrupan como **"direct"** (URL escrita o marcador).
-
----
-
-## Globo de Visitantes
-
-Una visualización interactiva de globo 3D que muestra dónde se encuentran sus visitantes. Los países con más tráfico aparecen como puntos brillantes más intensos.
-
-## Todos los Países
-
-Una lista detallada de países con:
-
-| Columna | Descripción |
-|---|---|
-| **País** | Icono de bandera y nombre del país |
-| **Sesiones** | Total de sesiones desde este país |
-| **Visitantes Únicos** | Visitantes distintos desde este país |
-
-El globo y la lista de países utilizan datos de geolocalización basados en la IP del visitante.
-
----
-
-## Duración de Sesión
-
-Un histograma que muestra cuánto tiempo permanecen los visitantes en su sitio, agrupado en 6 rangos:
-
-| Rango | Descripción |
-|---|---|
-| **0–10s** | Visitas muy cortas (probablemente rebotes) |
-| **10–30s** | Vistazos rápidos |
-| **30–60s** | Visitas breves |
-| **1–3 min** | Engagement moderado |
-| **3–10 min** | Buen engagement |
-| **10+ min** | Engagement profundo |
-
-## Profundidad de Scroll
-
-Un histograma que muestra qué tan lejos se desplazan los visitantes en sus páginas, en 4 rangos:
-
-| Rango | Descripción |
-|---|---|
-| **0–25%** | Vio solo la parte superior de la página |
-| **25–50%** | Se desplazó hasta la mitad |
-| **50–75%** | Leyó la mayor parte de la página |
-| **75–100%** | Llegó al final |
-
-Use esto para entender si los visitantes están leyendo su contenido completo o abandonando temprano.
-
-## Tráfico por Hora
-
-Un gráfico de barras de 24 horas que muestra la distribución de sesiones por hora del día (0–23). Identifica las horas pico de tráfico — útil para programar campañas, personal de soporte o publicación de contenido.
-
----
-
-## Eventos Principales
-
-Un gráfico de barras de las 6 definiciones de eventos más activados. Los eventos son acciones personalizadas que usted define en la pestaña Eventos (clics, envíos de formularios, triggers de scroll, etc.).
-
-## Actividad de Triggers
-
-Un gráfico de barras de los 6 triggers más activos. Los triggers son acciones automatizadas (popups, overlays, alertas) que se activan según las reglas de comportamiento del visitante que usted define en la pestaña Triggers.
-
----
-
-## Rendimiento de Campañas
-
-Una tabla de las 10 principales campañas más una fila de **(Directo / Orgánico)** para tráfico no atribuido:
-
-| Columna | Descripción |
-|---|---|
-| **Campaña** | Nombre de la campaña (de parámetros UTM o creada manualmente) |
-| **Sesiones** | Total de sesiones atribuidas a esta campaña |
-| **Eventos** | Número de eventos rastreados activados en sesiones de la campaña |
-| **Triggers** | Número de activaciones de triggers en sesiones de la campaña |
-| **Sustituciones de Teléfono** | Eventos de sustitución de número telefónico |
-| **Tasa de Rebote** | % de sesiones de una sola página |
-| **Duración Promedio** | Duración promedio de sesión en segundos |
-| **Conversaciones** | Número de conversaciones de chat iniciadas |
-| **Tasa de Conversión** | % de sesiones con al menos un evento de conversión |
+Los gráficos muestran sesiones en el tiempo, visitantes nuevos/recurrentes, fuentes, países, páginas, duración, desplazamiento y horas de actividad. Eventos y disparadores resumen acciones. La tabla de campañas compara sesiones, eventos, disparadores, sustituciones de teléfono, conversaciones y proporción de sesiones con conversión. Páginas vistas, eventos y sesiones únicas son unidades distintas.

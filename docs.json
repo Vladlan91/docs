@@ -97,7 +97,8 @@
                   "en/integrations/messengers",
                   "en/integrations/google-workspace",
                   "en/integrations/advertising",
-                  "en/integrations/webhook"
+                  "en/integrations/webhook",
+                  "en/integrations/crm-webhooks"
                 ]
               }
             ]
@@ -121,6 +122,7 @@
                 "group": "Tracker",
                 "pages": [
                   "en/widget/tracker",
+                  "en/widget/goals",
                   "en/widget/campaigns",
                   "en/widget/sessions",
                   "en/widget/events",
@@ -223,7 +225,8 @@
                   "uk/integrations/messengers",
                   "uk/integrations/google-workspace",
                   "uk/integrations/advertising",
-                  "uk/integrations/webhook"
+                  "uk/integrations/webhook",
+                  "uk/integrations/crm-webhooks"
                 ]
               }
             ]
@@ -247,6 +250,7 @@
                 "group": "Tracker",
                 "pages": [
                   "uk/widget/tracker",
+                  "uk/widget/goals",
                   "uk/widget/campaigns",
                   "uk/widget/sessions",
                   "uk/widget/events",
@@ -349,7 +353,8 @@
                   "pl/integrations/messengers",
                   "pl/integrations/google-workspace",
                   "pl/integrations/advertising",
-                  "pl/integrations/webhook"
+                  "pl/integrations/webhook",
+                  "pl/integrations/crm-webhooks"
                 ]
               }
             ]
@@ -373,6 +378,7 @@
                 "group": "Tracker",
                 "pages": [
                   "pl/widget/tracker",
+                  "pl/widget/goals",
                   "pl/widget/campaigns",
                   "pl/widget/sessions",
                   "pl/widget/events",
@@ -475,7 +481,8 @@
                   "de/integrations/messengers",
                   "de/integrations/google-workspace",
                   "de/integrations/advertising",
-                  "de/integrations/webhook"
+                  "de/integrations/webhook",
+                  "de/integrations/crm-webhooks"
                 ]
               }
             ]
@@ -499,6 +506,7 @@
                 "group": "Tracker",
                 "pages": [
                   "de/widget/tracker",
+                  "de/widget/goals",
                   "de/widget/campaigns",
                   "de/widget/sessions",
                   "de/widget/events",
@@ -601,7 +609,8 @@
                   "es/integrations/messengers",
                   "es/integrations/google-workspace",
                   "es/integrations/advertising",
-                  "es/integrations/webhook"
+                  "es/integrations/webhook",
+                  "es/integrations/crm-webhooks"
                 ]
               }
             ]
@@ -625,6 +634,7 @@
                 "group": "Tracker",
                 "pages": [
                   "es/widget/tracker",
+                  "es/widget/goals",
                   "es/widget/campaigns",
                   "es/widget/sessions",
                   "es/widget/events",

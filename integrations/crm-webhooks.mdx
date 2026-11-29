@@ -1,0 +1,183 @@
+---
+title: "Connect a CRM to Revol"
+description: "Reliable CRM delivery, signing, scenario recipes and an implementation prompt."
+---
+
+## The flow
+
+The customer submits an order on your website. Your CRM saves the order, then a background worker sends the event to Revol. Revol finds or creates the lead and order according to the configured scenario. Later CRM changes and confirmed payments arrive as new events.
+
+A browser tracking event describes website behavior. It is not the authoritative instruction to create a lead or confirm payment. An unavailable webhook destination must not prevent the customer from placing an order.
+
+## Configure a new incoming connection
+
+Create the connection and scenarios described in [Webhooks](/en/integrations/webhook). The example below is an agreed sender format, not a compulsory envelope: map its fields in the scenario editor. Set the event ID path to `payload.event_id`.
+
+```json
+{
+  "event_id": "evt-order-1042-created",
+  "event": "order.created",
+  "occurred_at": "2026-11-20T10:30:00Z",
+  "customer": {
+    "id": "customer-18",
+    "name": "Example customer",
+    "phone": "+380000000000"
+  },
+  "order": {
+    "id": "order-1042",
+    "revision": 1,
+    "number": "ORD-1042",
+    "amount": "1500.00",
+    "currency": "UAH"
+  }
+}
+```
+
+| Scenario | Condition | Ordered actions and mapping |
+|---|---|---|
+| New order | `payload.event` equals `order.created` | Find/create lead: external ID ← `payload.customer.id`, phone ← `payload.customer.phone`, name ← `payload.customer.name`. Find/create order: external ID ← `payload.order.id`, lead ← previous step's `id`, amount ← `payload.order.amount`, currency ← `payload.order.currency`, number ← `payload.order.number`. |
+| Order changed | `payload.event` equals `order.updated` | Find the order without creating it, then update its allowed fields. Ordering key ← `payload.order.id`; revision ← `payload.order.revision`. |
+| Payment received | `payload.event` equals `payment.recorded` | Find the order, then record payment with its external ID, order ID, positive amount, currency and occurrence time. No revision cursor. |
+| Refund recorded | `payload.event` equals `payment.refunded` | Record refund with a new external ID, the original payment's external ID, positive amount, currency and occurrence time. No revision cursor. |
+
+For payment/refund events, add a `payment` or `refund` object to your agreed format and map those fields. Use separate IDs for the order, event, payment and refund. Store money as exact decimals or integer minor units; do not calculate it with binary floating point.
+
+## Send and sign
+
+The receiving URL for a new connection is `https://revol-ai.app/api/integrations/incoming/{source_uuid}`. Send a JSON object of at most 256 KiB. The signature is lowercase hexadecimal HMAC-SHA256 over these exact bytes:
+
+```text
+incoming-v1
+{source_uuid}
+{unix_timestamp}
+{raw_json_body}
+```
+
+Use `X-Revol-Timestamp` and `X-Revol-Signature`. The timestamp tolerance is 300 seconds. Synchronize the sender's clock. Serialize the event once and store those bytes: a retry keeps the event ID and body, but gets a fresh timestamp and signature.
+
+```php
+<?php
+// The worker reads the exact bytes saved in its durable outbox.
+$endpoint = getenv('REVOL_WEBHOOK_URL');
+$secret = getenv('REVOL_WEBHOOK_SECRET');
+$rawBody = file_get_contents('event.json');
+if (!$endpoint || !$secret || $rawBody === false) {
+    throw new RuntimeException('Missing webhook configuration or payload');
+}
+$sourceUuid = basename(parse_url($endpoint, PHP_URL_PATH));
+$timestamp = (string) time();
+$signature = hash_hmac('sha256',
+    "incoming-v1\n{$sourceUuid}\n{$timestamp}\n{$rawBody}", $secret);
+
+$ch = curl_init($endpoint);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => $rawBody,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'X-Revol-Timestamp: '.$timestamp,
+        'X-Revol-Signature: '.$signature,
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_CONNECTTIMEOUT => 5,
+    CURLOPT_TIMEOUT => 20,
+]);
+$response = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$error = curl_error($ch);
+curl_close($ch);
+// Persist status/response/error in the delivery record.
+// For this endpoint, 202 means accepted; inspect processing in Revol's journal.
+```
+
+This is one delivery attempt. Run it from a durable background queue, with response handling and retries:
+
+| Response | Sender behavior |
+|---|---|
+| `202` | Persist the acceptance receipt. Processing continues in Revol; inspect its journal for the final result. |
+| `401` | Check the signing key, timestamp, exact body and access status. |
+| `409` | Investigate reused event IDs with changed bytes ; do not blindly resend modified data under the same identity. |
+| `422` | Correct invalid JSON, a missing event ID or other validation errors. |
+| `429`, `503`, timeout or server error | Retry the same event with backoff and jitter; respect `Retry-After`. A paused source returns `503`. |
+
+The incoming endpoint allows 120 requests per minute. Process batches with bounded concurrency. Do not treat an HTTP acceptance as proof that every scenario completed.
+
+## Durable delivery in the CRM
+
+1. Save the order and an immutable local change record in the same database transaction. Do not call Revol, read its secret or build its transport payload inside checkout.
+2. A worker turns committed change records into an outbox payload. Persist the event ID and exact body atomically before sending.
+3. Retry failed deliveries after restart or network loss. Preserve per-order revision order while allowing unrelated orders to proceed.
+4. Keep undelivered records. Retain delivery receipts and identities when cleaning up delivered payloads. Never log secrets.
+5. In the CRM's order area, show active webhook destinations, subscribed events, enabled/paused state, masked key status, last acknowledgement, pending work and errors. Let an authorized manager inspect and retry failures.
+
+## Existing full-order CRM connector
+
+A connection marked as migrated from CRM uses **Commerce snapshot v1**. Its scenario is available for inspection and retains the sender's established format. Do not replace its endpoint with the new incoming endpoint without changing the protocol on both sides.
+
+| Contract | Commerce snapshot v1 |
+|---|---|
+| Endpoint | `/api/integrations/commerce/{source_uuid}` |
+| Signature prefix | `commerce-v1`, followed by the same newline-separated UUID, timestamp and raw body |
+| Event types | `order.created`, `order.updated`, `payment.recorded`, `payment.refunded` |
+| Body | Complete order snapshot: `schema_version`, `event_id`, `event_type`, configured `source` and `company_id`, `source_order_id`, `external_order_id`, `revision`, customer, items, delivery, statuses, amounts and payments. Use the connection's demonstration JSON as the exact starting format. |
+| Acknowledgement | `200` with `success: true` and a receipt identifying the event, lead, order and revision; `stale: true` means an older revision did not replace newer state. |
+
+Order, payment and fulfillment statuses are separate. Payments are append-only facts and their totals must match the snapshot. A full payment projects to the Revol order's paid status; partial payment does not. A refund does not imply shipping or a bank transfer initiated by Revol.
+
+Authorized managers can edit an imported order in Revol. A newer CRM snapshot can replace its amount and operational status. A duplicate or stale revision does not erase local edits. This is one-way synchronization; editing Revol does not silently update the external CRM.
+
+## Preserve the session and campaign
+
+For the full-order connector, store the tracker context when the customer submits the order, then keep it with the order. Pass the original `session_id` and `session_created_at` in the agreed attribution object, within the configured company. Keep the timestamp and timezone exactly; a session ID alone is insufficient.
+
+The backend verifies this identity. An unknown session does not block the order and does not invent an advertising source. Ordinary incoming action mappings do not automatically attach arbitrary session fields to an order; use the connector contract that explicitly supports attribution. Campaign names or UTM text alone do not identify a Google/Meta advertising campaign: configure the [advertising mapping](/en/widget/campaigns).
+
+## Implementation prompt for your CRM's coding assistant
+
+Copy this prompt and supply the receiving URL, the chosen protocol and a sanitized example separately. Provide secrets through server configuration, not in the prompt.
+
+```text
+Integrate this CRM with Revol using its configured webhook connection.
+First inspect checkout, order/status/payment persistence, queue workers,
+existing integration code and tests. Preserve existing business behavior.
+
+Inputs to obtain from the connection:
+- Receiving URL and protocol: Incoming webhook or Commerce snapshot v1.
+- Company/source binding, representative JSON and field mapping.
+- Signing secret from protected server configuration.
+Do not guess a protocol, create a second connector, or reuse outgoing signing.
+
+Save an immutable local order revision/change record in the same transaction
+as the order. No external HTTP, integration-secret validation or Revol payload
+builder may block checkout. After commit, a durable worker builds an outbox
+entry atomically and stores the exact JSON bytes and stable event ID.
+Send with HMAC-SHA256 using the documented protocol prefix, source UUID,
+fresh Unix timestamp and raw body. Keep TLS verification on; reject redirects.
+
+Handle order creation and updates, payment and refund facts. Keep external
+order, customer, event and financial IDs distinct. Increment order revisions.
+Never rewrite confirmed payment facts. Use exact monetary arithmetic and an
+explicit immutable order currency. Never turn partial payment into full payment.
+For generic scenarios, keep financial events outside the ordering cursor.
+Preserve the original tracker session identity only through a supported
+attribution contract; never infer an Ads campaign from a name.
+
+Retry the same bytes/ID with fresh signature, backoff and jitter; honor
+Retry-After. New incoming: 202 is durable acceptance, not completed processing.
+Commerce: validate the 200 success receipt against the sent identity/revision.
+Keep failed work across restarts; preserve ordering per order and bound batches.
+Show destinations, subscriptions, masked key status, delivery receipts,
+queue/error counts and authorized retry controls in the CRM admin UI.
+Do not implement reverse sync unless separately specified.
+
+Test checkout during destination outage; duplicate delivery/lost response;
+changed body under the same ID; stale and conflicting revisions; partial/full
+payment; refund; bad signature; session/company mismatch; worker restart.
+Use clearly marked test records, no real charge, refund, shipment or customer
+notification. Report changed files, tests run and remaining setup requirements.
+```
+
+## Verify before routine operation
+
+Send a marked test order, confirm its source CRM record, then inspect Revol's journal, lead and order. Open the linked session from the lead and verify the session's order details. Apply a later revision, resend the original bytes, and check that neither duplicates nor regressions appear. Test payment/refund logic in an isolated environment or a dedicated test source before sending financial facts to live reporting.

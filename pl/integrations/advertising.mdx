@@ -1,120 +1,60 @@
 ---
-title: Kampanie reklamowe
-sidebarTitle: Kampanie reklamowe
-description: "Połącz Google Ads i Facebook Ads, aby analizować i zarządzać kampaniami"
+title: "Google Ads i Meta Ads"
+description: "Połącz konta i porównuj wydatki z celami, leadami i potwierdzonym przychodem."
 ---
 
-## Przegląd
+Revol łączy konta Google Ads i Meta Ads, importuje raporty kampanii oraz zestawia koszty reklamy z wynikami strony i CRM.
 
-Integracje kampanii reklamowych dają Twoim agentom AI dostęp do danych reklamowych. Agenci mogą analizować wydajność kampanii, raportować metryki, wstrzymywać słabo działające kampanie i odpowiadać na pytania o wydatki na reklamy — wszystko w naturalnej rozmowie.
+## Podłącz konto
 
-## Obsługiwane platformy
+1. W **Integracje → Dodaj integrację** wybierz Google Ads lub Meta Ads.
+2. Wybierz firmę Revol i autoryzuj dostęp przez OAuth.
+3. Wybierz wykryte konto reklamowe. Przy dostępie Google przez konto menedżera wybierz właściwe konto klienta; w Meta — konto kampanii Facebook/Instagram.
+4. Zapisz i otwórz **Śledzenie → Kampanie → Reklamy**. Sprawdź dostęp, synchronizację i daty w sekcji kont.
 
-| Platforma | Autoryzacja | Narzędzia | Możliwości |
-|---|---|---|---|
-| **Google Ads** | Google OAuth | 3 | Kampanie, słowa kluczowe, wstrzymywanie kampanii |
-| **Facebook Ads** | Meta OAuth | 4 | Kampanie, zestawy reklam, statystyki, wstrzymywanie kampanii |
+Wymagane są uprawnienia u dostawcy. Po zmianie praw lub wygaśnięciu autoryzacji połącz ponownie. Raport odczytuje dane; tworzenie kampanii, budżety i sterowanie emisją pozostają w Google Ads lub Meta Ads Manager.
 
-## Google Ads
+<Frame>
+  <img className="block dark:hidden" src="/images/tracking-advertising-light.png" alt="Przegląd kampanii reklamowych i synchronizacji kont" />
+  <img className="hidden dark:block" src="/images/tracking-advertising-dark.png" alt="Przegląd kampanii reklamowych i synchronizacji kont" />
+</Frame>
 
-### Uwierzytelnianie
+*Interfejs angielski z danymi demonstracyjnymi. Zrzuty dostosowują się do jasnego lub ciemnego motywu dokumentacji.*
 
-Używa tego samego przepływu Google OAuth co Google Workspace, z dodatkowymi wymaganiami:
+## Odczyt raportu
 
-| Pole | Opis |
+**+ Filtr** wybiera platformę, konto, status, nazwę, daty i sortowanie. Domyślnie raport obejmuje 30 ostatnich zamkniętych dni w strefie konta. Można wybrać do 90 dni dostępnej historii.
+
+Status konfiguracji, możliwość emisji i budżet opisują stan bieżący. Wydatki, wyświetlenia i kliknięcia dotyczą okresu. Aktywna kampania może nie mieć wyświetleń. Wspólny budżet nie jest dodatkowym wydatkiem każdego wiersza.
+
+Brak raportu pozostaje brakiem; zero oznacza kompletny raport bez aktywności. Sprawdzaj pokrycie danych i synchronizację. Podsumowania są oddzielne dla walut i stref czasowych.
+
+## Porównanie według celu
+
+Wybierz jedno źródło wyników:
+
+- **Konto reklamowe** — konkretną akcję konwersji i metrykę dostawcy, zgodnie z jego atrybucją.
+- **Cele Revol** — opublikowaną wersję celu i politykę atrybucji, wykorzystując zapisane osiągnięcia i zweryfikowane mapowanie.
+
+Nie sumuj tych źródeł: różnią się oknami, datami i regułami liczenia.
+
+| Metryka | Znaczenie |
 |---|---|
-| **OAuth** | Konto Google z dostępem do konta Ads |
-| **Customer ID** | ID Twojego konta Google Ads (format: `123-456-7890`) |
-| **Developer Token** | Uzyskany z [Google Ads API Center](https://ads.google.com/aw/apicenter) |
+| CPA | Wydatki / wyniki wybranego celu. |
+| CPL | Wydatki / przypisane unikalne leady, gdy miara jest dostępna. |
+| Przychód | Potwierdzona wartość pieniężna wybranego celu pomniejszona o zapisane zwroty. |
+| ROAS | Przypisany przychód / wydatki reklamowe w tej samej walucie. |
 
-### Konfiguracja
+ROAS nie jest zyskiem netto ani ROI: nie obejmuje kosztu produktu, dostawy i innych wydatków. Niekompletne dane nie oznaczają zerowego przychodu ani dowodu straty.
 
-<Steps>
-  <Step title="Dodaj integrację">
-    Przejdź do **Integracje** → **Dodaj integrację** → wybierz **Google Ads** z kategorii Reklama.
-  </Step>
-  <Step title="OAuth">
-    Kliknij „Połącz z Google" i autoryzuj dostęp do swojego konta Google Ads.
-  </Step>
-  <Step title="Wprowadź szczegóły">
-    Wprowadź swój Customer ID i Developer Token.
-  </Step>
-  <Step title="Zweryfikuj">
-    Revol testuje połączenie, pobierając Twoje kampanie.
-  </Step>
-</Steps>
+## Powiąż ruch i wyniki
 
-### Narzędzia agenta
+Przed wysłaniem ruchu edytuj kampanię w **Kampanie → Linki i źródła** i wybierz dostawcę, konto oraz rzeczywistą kampanię reklamową. Sama zgodność UTM nie wystarcza. Opublikuj [cel i politykę](/pl/widget/goals) przed zdarzeniami.
 
-| Narzędzie | Opis |
-|---|---|
-| `get_campaigns` | Lista kampanii ze statusem, budżetem, wyświetleniami, kliknięciami, kosztem i konwersjami |
-| `get_keywords` | Dane o wydajności słów kluczowych według grupy reklam — wyświetlenia, kliknięcia, koszt, wynik jakości |
-| `pause_campaign` | Wstrzymaj kampanię po jej ID |
+Okno atrybucji 30 dni szuka kwalifikującego kontaktu w ciągu 30 dni przed osiągnięciem celu. Jest niezależne od 30-dniowego filtra raportu.
 
----
+Zdarzenie strony, rejestracja zamówienia, cel opłaconego zamówienia i fakt finansowy to różne miary. Menedżer oznaczający pełną płatność lub poprawny snapshot CRM może osiągnąć cel raz na zamówienie. Podpisane fakty płatności i zwrotów stanowią podstawę potwierdzonego przychodu.
 
-## Facebook Ads
+Skonfiguruj [webhooki CRM](/pl/integrations/crm-webhooks) i sprawdzaj [sesje](/pl/widget/sessions). Osiągnięcie Revol i konwersja raportowana przez dostawcę są odrębnymi zapisami — porównując liczby, sprawdzaj źródło.
 
-### Uwierzytelnianie
-
-Używa Meta OAuth z zakresem `ads_management`. Obsługuje kampanie reklamowe Facebook i Instagram zarządzane przez Meta Ads Manager.
-
-| Pole | Opis |
-|---|---|
-| **OAuth** | Konto Meta z dostępem do konta reklamowego |
-| **Ad Account ID** | Format: `act_XXXXXXXXX` (znajduje się w Meta Ads Manager) |
-
-### Konfiguracja
-
-<Steps>
-  <Step title="Dodaj integrację">
-    Przejdź do **Integracje** → **Dodaj integrację** → wybierz **Facebook Ads**.
-  </Step>
-  <Step title="OAuth">
-    Kliknij „Połącz z Meta" i autoryzuj dostęp do swojego konta reklamowego.
-  </Step>
-  <Step title="Wprowadź szczegóły">
-    Wprowadź swój Ad Account ID.
-  </Step>
-  <Step title="Zweryfikuj">
-    Revol testuje połączenie, pobierając Twoje kampanie.
-  </Step>
-</Steps>
-
-### Narzędzia agenta
-
-| Narzędzie | Opis |
-|---|---|
-| `get_campaigns` | Lista kampanii ze statusem, budżetem i 30-dniową wydajnością (wyświetlenia, kliknięcia, wydatki, CTR) |
-| `get_ad_sets` | Lista zestawów reklam w kampanii z informacjami o targetowaniu i harmonogramie |
-| `get_insights` | Szczegółowe statystyki wydajności za niestandardowy zakres dat |
-| `pause_campaign` | Wstrzymaj kampanię po jej ID |
-
-## Używanie narzędzi w węzłach workflow
-
-Narzędzia kampanii reklamowych działają jak każde inne narzędzie agenta:
-
-1. Połącz platformę reklamową i zweryfikuj przez OAuth
-2. Narzędzia pojawią się w zakładce **Narzędzia** agenta
-3. Dodaj je do **węzłów niestandardowych** w edytorze workflow
-4. LLM wywołuje je, gdy użytkownik pyta o dane kampanii
-
-**Przykład:** Użytkownik pyta „Jak idą nasze Google Ads w tym tygodniu?" → agent wywołuje `get_campaigns` z filtrem daty i zwraca podsumowanie wydatków, kliknięć i konwersji w zrozumiałym języku.
-
-## Przypadki użycia
-
-<AccordionGroup>
-  <Accordion title="Raportowanie wydajności">
-    „Jaki jest nasz ROAS w Google Ads w tym miesiącu?" → agent wywołuje `get_campaigns` i oblicza zwrot z wydatków na reklamę na podstawie metryk.
-  </Accordion>
-  <Accordion title="Porównanie między platformami">
-    Agent pobiera dane zarówno z Google Ads, jak i Facebook Ads, aby porównać koszt pozyskania leada na różnych platformach.
-  </Accordion>
-  <Accordion title="Zarządzanie kampaniami">
-    „Wstrzymaj kampanię Spring Promo na Facebooku" → agent wywołuje `pause_campaign` z ID kampanii.
-  </Accordion>
-  <Accordion title="Atrybucja źródła leadów">
-    Gdy lead przychodzi przez widget na stronie, agent sprawdza parametry UTM z sesji śledzenia i koreluje je z danymi kampanii, aby zidentyfikować, która reklama wygenerowała leada.
-  </Accordion>
-</AccordionGroup>
+Cel opłaconego zamówienia z wartością zamówienia używa kwoty utrwalonej przy potwierdzeniu menedżera lub CRM. Cel potwierdzonej płatności korzysta z podpisanych faktów. Zwroty zmniejszają przychód w obu przypadkach, również gdy nadejdą później; historyczny ROAS może się zmienić. Późniejszy webhook nie liczy tej samej opłaconej transakcji ponownie. Wybierz jedno źródło zamiast sumować oba.

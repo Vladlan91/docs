@@ -1,0 +1,48 @@
+---
+title: "Goals and attribution"
+description: "Measure business outcomes with published goal versions and explicit attribution."
+---
+
+Open **Tracking → Goals** to define which events count as business results. Goals turn accepted events or CRM changes into recorded achievements with a published rule version.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/tracker-goals-light.png" alt="Goals and a 30-day attribution policy" />
+  <img className="hidden dark:block" src="/images/tracker-goals-dark.png" alt="Goals and a 30-day attribution policy" />
+</Frame>
+
+*English interface with demonstration data. Screenshots follow the documentation’s light or dark theme.*
+
+## Choose the source
+
+| Source | What counts |
+|---|---|
+| Browser event | An accepted event from a configured website event definition. |
+| Server form | An accepted and stored form submission. |
+| CRM status | A saved transition to the selected lead status. |
+| CRM order | Registration of an order. |
+| CRM paid order | Full payment confirmed by a manager or a supported CRM snapshot, once per order. |
+
+A lead becoming a client does not itself prove payment. A browser click cannot confirm receipt of money. Payment-source goals and verified revenue use the configured server payment facts where enabled.
+
+## Publish a goal
+
+1. Select **Create goal**, name the outcome and choose its source and reference.
+2. Choose the available repeat rule, such as every event, once per session, lead or order. Available combinations depend on the source.
+3. Configure its value and timezone where applicable, then publish it.
+4. Open **Achievements** to inspect the recorded result, rule version and attribution.
+
+Changes create a new rule version. Earlier achievements keep their original meaning. Source and repeat mode are fixed for a goal; create another goal to change them. Disabling a goal preserves history. Publishing a goal does not backfill earlier events.
+
+## Attribution window
+
+Configure **Revol attribution** and publish the last non-direct contact policy with the chosen window. For a 30-day window, an achievement on 30 November can be attributed to an eligible contact within the preceding 30 days. A later direct visit does not automatically erase an eligible earlier advertising contact.
+
+The contact must belong to the correct company and have a verified CRM/session relationship and an explicit advertising mapping. If these cannot be established, the result remains unattributed. A provisional result is not yet final.
+
+The attribution window is not the report period, data retention or the Google/Meta account's own attribution setting. Save the tracking-campaign mapping and publish the policy before collecting the events you intend to attribute.
+
+## Read the result in context
+
+Session conversion icons come from conversion-marked events. Goal achievements come from published rules. Provider conversions come from the selected advertising account's reports. These counters answer different questions and may differ legitimately.
+
+Continue with [campaign mapping](/en/widget/campaigns), [CRM delivery](/en/integrations/crm-webhooks) and [comparison by goal](/en/integrations/advertising).

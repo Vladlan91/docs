@@ -1,156 +1,37 @@
 ---
-title: Sessions
-sidebarTitle: Sessions
-description: "Explore visitor sessions with page flow visualization, real-time tracking, and conversation history"
+title: "Sessions and CRM history"
+description: "Inspect a visit, its conversion events and related leads and orders."
 ---
 
-## Overview
-
-The Sessions page provides a detailed view of all visitor sessions within a campaign. Click any campaign row in the Campaigns tab to open a **fullscreen session viewer** — a powerful tool for understanding how visitors navigate your website, what pages they view, and whether they start conversations with your AI agent.
-
-## Campaign Session Viewer
-
-The session viewer opens as a fullscreen modal with the campaign name, status badge, and ID in the header. The header also provides quick actions:
-
-| Action | Description |
-|---|---|
-| **Embed** | Get the embed code for this campaign's tracking link |
-| **Preview** | Preview the campaign landing page |
-| **Settings** | Quick access to campaign source, medium, ID, and edit/delete actions |
-
-The viewer has two main tabs: **Live** and **Sessions**.
-
----
-
-## Live Tab
-
-The Live tab shows **real-time visitor activity** for the campaign. When visitors are actively browsing your website through this campaign's tracking link, their page transitions appear here as they happen.
-
-### Live Canvas
-
-The left side displays a real-time page flow graph. As visitors navigate between pages, the graph updates with animated connections showing the path from one page to another.
-
-**Canvas controls:**
-
-| Button | Description |
-|---|---|
-| **Refresh** | Reload the live data |
-| **Zoom In / Out** | Adjust the graph zoom level |
-| **Reset Zoom** | Return to default zoom |
-
-When no visitors are currently active, the canvas shows an empty state: *"No live sessions — When visitors navigate this campaign, their page transitions will appear here in real time."*
-
-### Active Visitors Panel
-
-The right side shows a list of **active visitors** with a live indicator (pulsing green dot) and count. Each active visitor card shows their device type, browser, and current page.
-
----
-
-## Sessions Tab
-
-The Sessions tab shows **all historical sessions** attributed to this campaign. This is where you analyze past visitor behavior in detail.
-
-### Page Flow Graph
-
-The left side displays a visual **page flow graph** for the selected session — a vertical chain of page nodes showing the visitor's journey through your website.
+Open **Tracking → Sessions**, or open a campaign and select its **Sessions** tab. Both viewers describe the same session and show the same CRM relationships.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/sessions-details-light.png" alt="Session details" />
-  <img className="hidden dark:block" src="/images/sessions-details-dark.png" alt="Session details" />
+  <img className="block dark:hidden" src="/images/tracking-session-crm-light.png" alt="Revol — CRM &amp; session" />
+  <img className="hidden dark:block" src="/images/tracking-session-crm-dark.png" alt="Revol — CRM &amp; session" />
 </Frame>
 
-#### Filter Pills
+*English interface with demonstration data. Screenshots follow the documentation’s light or dark theme.*
 
-At the top of the graph, two rows of interactive filter pills help you narrow down sessions:
+## Find a session
 
-| Filter | Description |
-|---|---|
-| **Devices** | Filter by Desktop, Tablet, or Mobile. Click a pill to show only sessions from that device type. |
-| **Traffic Sources** | Filter by source — Google, Facebook, Instagram, TikTok, Telegram, Direct, and 20+ other sources. Each source shows its logo for quick identification. |
+Use the session list's filters and search, then open a visit. The page graph follows the customer's navigation; select a page node for its title, URL, referrer, time, scroll depth and recorded events. Other panel tabs show available sessions and conversations.
 
-Active filters are highlighted. Click a pill to toggle it. The session list and graph update to show matching sessions.
+A target icon beside **Fewer than two pageviews** marks a session with a conversion event. The icon stays compact and does not add another row. The pageview label and conversion marker are independent: a one-page visit can convert.
 
-#### Page Nodes
+## Leads, orders and payment
 
-Each page in the visitor's journey is shown as a **page node** with:
+Related CRM links appear in the session's upper header. In **Details → Session orders**, inspect the order number, amount and currency, order status and payment status. Open the order link to reach the relevant lead and order in Revol.
 
-| Element | Description |
-|---|---|
-| **Number** | Sequential page number in the visit (1, 2, 3...) |
-| **Page Title** | The HTML title of the page |
-| **Page URL** | The URL path (e.g., `/portfolio`, `/terrazzo`) |
-| **Time Badge** | Time spent on this page (e.g., "54s", "1m 47s") — shown on the left |
-| **Scroll Badge** | Scroll depth percentage (e.g., "72%", "60%") — shown on the right |
+The order details describe the entire session, even when a particular page node is selected. Multiple orders can belong to one session. A conversion event alone does not prove that any of them is paid.
 
-Nodes are connected by **SVG connector lines** showing the navigation flow. Click any page node to view its full details in the right panel.
+## Return from a lead to the website history
 
-### Right Panel
+The lead card places **Sources and sessions** links alongside its metadata. Open one to return to the exact session and inspect the customer's chronology. The link carries the company, session ID and session timestamp so the correct session is resolved.
 
-The right panel has three sub-tabs: **Sessions**, **Details**, and **Conversations**.
+CRM links are shown when the backend has a valid relationship and the viewer has access. Missing or expired raw session data does not justify guessing another visitor's session. In that case, the CRM order can still exist without an available website chronology.
 
-#### Sessions Sub-Tab
+For setup, see [CRM webhooks](/en/integrations/crm-webhooks), [campaigns](/en/widget/campaigns) and [goals](/en/widget/goals).
 
-A scrollable list of all campaign sessions. Each session card shows:
+## Graph and panel controls
 
-| Element | Description |
-|---|---|
-| **Source Icon** | Traffic source logo (Google, Facebook, Telegram, TikTok, Direct, etc.) |
-| **Device Icon** | Desktop, tablet, or mobile icon |
-| **Visitor Token** | Unique anonymous visitor identifier (e.g., `rvl_Bf0G`) |
-| **Bounce Badge** | Red "Bounce" label if the visitor viewed only one page |
-| **Time Ago** | Relative time since the session (e.g., "2d ago", "15d ago") |
-| **Pages Count** | Number of pages viewed |
-| **Duration** | Total session duration (e.g., "6m 54s") |
-| **Browser** | Browser name (Chrome, Safari, Firefox, Edge, Samsung Internet) |
-| **Location** | Country code and city (e.g., "UA, Kyiv", "DE, Hamburg") |
-
-Click a session card to load its page flow graph on the left. The active session is highlighted.
-
-The header shows the total session count and a **Refresh** button to reload the list.
-
-#### Details Sub-Tab
-
-When you click a **page node** in the graph, the Details sub-tab shows full information about that specific pageview:
-
-**Page Info:**
-
-| Field | Description |
-|---|---|
-| **Title** | Full page title |
-| **URL** | Complete page URL (with external link to open in a new tab) |
-| **Referrer** | The previous page URL the visitor came from |
-
-**Engagement:**
-
-| Field | Description |
-|---|---|
-| **Time on page** | How long the visitor stayed on this page |
-| **Scroll depth** | How far down the visitor scrolled (percentage) |
-| **Visited at** | Exact date and time of the pageview |
-
-If no page node is selected, the panel shows: *"Select a page node to view details."*
-
-#### Conversations Sub-Tab
-
-If the visitor started a **chat conversation** with your AI agent during the session, the full conversation transcript appears here — including both visitor messages and agent responses.
-
-If the session has no linked conversation, the panel shows: *"No conversation linked to this session."*
-
-<Tip>
-  The Conversations sub-tab lets you see the exact context of a conversation — which pages the visitor browsed before starting the chat, how long they spent, and what they discussed with the AI agent. This is invaluable for understanding visitor intent and improving your agent's responses.
-</Tip>
-
----
-
-## Session Indicators
-
-Sessions use visual indicators to quickly communicate key information:
-
-| Indicator | Meaning |
-|---|---|
-| **Source logo** | Where the visitor came from (Google, Facebook, Instagram, TikTok, Telegram, Direct, etc.) |
-| **Device icon** | Desktop monitor, tablet, or mobile phone |
-| **"Bounce" badge** | Visitor viewed only 1 page and left |
-| **Returning visitor** | Same `rvl_` token appearing in multiple sessions |
-| **Time badges on nodes** | Time spent on each individual page |
-| **Scroll badges on nodes** | How far the visitor scrolled on each page |
+Use refresh, zoom in/out and reset to navigate the graph. Device and traffic-source pills show the selected context. Page nodes have a sequence number, title, URL, time and scroll indicators where data is available. In the campaign viewer, **Live** shows currently active visits and **Sessions** shows recorded visits. The right panel switches between the session list, selected-page details and available conversations.

@@ -1,0 +1,182 @@
+---
+title: "CRM mit Revol verbinden"
+description: "Zuverlässige Zustellung, Signaturen, Szenarien und ein Implementierungsprompt."
+---
+
+## Datenfluss
+
+Der Kunde bestellt, das CRM speichert den Auftrag und ein Hintergrundworker sendet das Ereignis. Revol findet oder erstellt Lead und Auftrag gemäß Szenario. Spätere Änderungen und bestätigte Zahlungen kommen als neue Ereignisse.
+
+Browser-Tracking beschreibt Verhalten, bestätigt aber keine Zahlung und ist nicht der maßgebliche Auftrag zur Lead-Erstellung. Ein nicht erreichbarer Webhook darf den Bestellabschluss nicht verhindern.
+
+## Neue eingehende Verbindung
+
+Richten Sie [Webhook und Szenarien](/de/integrations/webhook) ein. Das folgende JSON ist ein vereinbartes Beispielformat, keine verpflichtende Hülle. Ordnen Sie die Felder zu; der Ereignis-ID-Pfad ist `payload.event_id`.
+
+```json
+{
+  "event_id": "evt-order-1042-created",
+  "event": "order.created",
+  "occurred_at": "2026-11-20T10:30:00Z",
+  "customer": {
+    "id": "customer-18",
+    "name": "Example customer",
+    "phone": "+380000000000"
+  },
+  "order": {
+    "id": "order-1042",
+    "revision": 1,
+    "number": "ORD-1042",
+    "amount": "1500.00",
+    "currency": "UAH"
+  }
+}
+```
+
+| Szenario | Bedingung | Aktionen |
+|---|---|---|
+| Neuer Auftrag | `payload.event` = `order.created` | Lead finden/erstellen: ID ← `payload.customer.id`, Telefon ← `payload.customer.phone`, Name ← `payload.customer.name`. Auftrag finden/erstellen: ID ← `payload.order.id`, Lead ← vorheriges `id`, Betrag ← `payload.order.amount`, Währung ← `payload.order.currency`, Nummer ← `payload.order.number`. |
+| Auftragsänderung | `payload.event` = `order.updated` | Auftrag ohne Neuanlage finden und erlaubte Felder ändern. Ordnungsschlüssel ← `payload.order.id`, Revision ← `payload.order.revision`. |
+| Zahlung | `payload.event` = `payment.recorded` | Auftrag finden, Zahlung mit externer ID, Auftrags-ID, positivem Betrag, Währung und Zeitpunkt erfassen. Ohne Revisionssteuerung. |
+| Erstattung | `payload.event` = `payment.refunded` | Neue externe ID, externe ID der ursprünglichen Zahlung, positiver Betrag, Währung und Zeitpunkt. Ohne Revisionssteuerung. |
+
+Ergänzen Sie `payment` oder `refund` im vereinbarten Format und ordnen Sie die Felder zu. Verwenden Sie getrennte IDs für Auftrag, Ereignis, Zahlung und Erstattung. Geldbeträge brauchen exakte Dezimalrechnung oder ganzzahlige kleinste Einheiten, keine binären Gleitkommazahlen.
+
+## Signatur und Antworten
+
+Die URL lautet `https://revol-ai.app/api/integrations/incoming/{source_uuid}`. Senden Sie ein JSON-Objekt mit höchstens 256 KiB. Signieren Sie die exakten Bytes mit HMAC-SHA256 und kleingeschriebener Hexadezimaldarstellung:
+
+```text
+incoming-v1
+{source_uuid}
+{unix_timestamp}
+{raw_json_body}
+```
+
+Header: `X-Revol-Timestamp` und `X-Revol-Signature`. Die Toleranz beträgt 300 Sekunden; synchronisieren Sie die Uhr. Einmal serialisieren und speichern: Wiederholungen behalten ID und Body, erhalten aber einen neuen Zeitstempel und eine neue Signatur.
+
+```php
+<?php
+// The worker reads the exact bytes saved in its durable outbox.
+$endpoint = getenv('REVOL_WEBHOOK_URL');
+$secret = getenv('REVOL_WEBHOOK_SECRET');
+$rawBody = file_get_contents('event.json');
+if (!$endpoint || !$secret || $rawBody === false) {
+    throw new RuntimeException('Missing webhook configuration or payload');
+}
+$sourceUuid = basename(parse_url($endpoint, PHP_URL_PATH));
+$timestamp = (string) time();
+$signature = hash_hmac('sha256',
+    "incoming-v1\n{$sourceUuid}\n{$timestamp}\n{$rawBody}", $secret);
+
+$ch = curl_init($endpoint);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => $rawBody,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'X-Revol-Timestamp: '.$timestamp,
+        'X-Revol-Signature: '.$signature,
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_CONNECTTIMEOUT => 5,
+    CURLOPT_TIMEOUT => 20,
+]);
+$response = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$error = curl_error($ch);
+curl_close($ch);
+// Persist status/response/error in the delivery record.
+// For this endpoint, 202 means accepted; inspect processing in Revol's journal.
+```
+
+Dies ist ein einzelner Versuch. Führen Sie ihn in einer dauerhaften Hintergrundwarteschlange mit Antwortbehandlung aus:
+
+| Antwort | Behandlung |
+|---|---|
+| `202` | Annahmebestätigung speichern; das endgültige Ergebnis steht im Revol-Journal. |
+| `401` | Schlüssel, Zeit, Bytes und Zugriffsstatus prüfen. |
+| `409` | Wiederverwendete ID mit anderem Body  untersuchen. |
+| `422` | JSON, fehlende ID oder Validierungsfehler korrigieren. |
+| `429`, `503`, Timeout, Serverfehler | Dieselben Bytes mit Backoff und Zufallsanteil wiederholen; `Retry-After` beachten. Pause liefert `503`. |
+
+Das Limit beträgt 120 Anfragen pro Minute. Begrenzen Sie parallele Arbeit. HTTP-Annahme ist kein Beleg für abgeschlossene Szenarien.
+
+## Dauerhafte Zustellung im CRM
+
+1. Auftrag und unveränderlichen lokalen Änderungsdatensatz in derselben Transaktion speichern. Kein Revol-Aufruf, keine Schlüsselprüfung und kein Transport-Payload-Builder im Checkout.
+2. Ein Worker erstellt die Outbox aus bestätigten Änderungen. ID und exakten Body vor dem Versand atomar speichern.
+3. Nach Netzwerkfehlern und Neustarts wiederholen. Revisionen eines Auftrags geordnet verarbeiten, andere Aufträge unabhängig lassen.
+4. Nicht zugestellte Einträge behalten. Beim Bereinigen zugestellter Payloads Identitäten und Bestätigungen erhalten. Geheimnisse nicht protokollieren.
+5. Im Auftragsbereich aktive Ziele, Ereignisse, Aktiv-/Pausenstatus, maskierten Schlüsselstatus, letzte Bestätigung, Warteschlange und Fehler zeigen. Wiederholungen nur Berechtigten erlauben.
+
+## Bestehender Connector für vollständige Aufträge
+
+Aus CRM migrierte Verbindungen verwenden **Commerce snapshot v1** mit einem einsehbaren Szenario. Bewahren Sie das vereinbarte Format; wechseln Sie den Endpoint nicht ohne beidseitige Protokolländerung.
+
+| Bestandteil | Commerce snapshot v1 |
+|---|---|
+| Endpoint | `/api/integrations/commerce/{source_uuid}` |
+| Signaturpräfix | `commerce-v1`, danach UUID, Zeit und Body mit denselben Zeilenumbrüchen |
+| Ereignisse | `order.created`, `order.updated`, `payment.recorded`, `payment.refunded` |
+| Body | Vollständiger Zustand: `schema_version`, `event_id`, `event_type`, konfigurierte `source` und `company_id`, `source_order_id`, `external_order_id`, `revision`, Kunde, Positionen, Lieferung, Status, Beträge und Zahlungen. Nutzen Sie das Demo-JSON der Verbindung als genaue Vorlage. |
+| Bestätigung | `200`, `success: true` und Bestätigung für Ereignis, Lead, Auftrag und Revision. `stale: true` kennzeichnet eine übersprungene ältere Revision. |
+
+Auftrags-, Zahlungs- und Lieferstatus sind unabhängig. Zahlungen werden nur ergänzt; Summen müssen zum Register passen. Vollständige Zahlung wird im bezahlten Revol-Auftragsstatus abgebildet, Teilzahlung nicht. Eine Erstattung ist weder Versand noch eine von Revol ausgelöste Überweisung.
+
+Berechtigte Manager können importierte Aufträge in Revol bearbeiten. Ein neuerer Snapshot kann Betrag und operativen Status ersetzen; Duplikate oder alte Revisionen löschen lokale Änderungen nicht. Revol-Änderungen werden nicht automatisch in das externe CRM zurückgeschrieben.
+
+## Sitzung und Kampagne erhalten
+
+Speichern Sie für den vollständigen Connector den ursprünglichen Tracker-Kontext beim Bestellen. Übergeben Sie `session_id` und `session_created_at` im vereinbarten Attributionsobjekt für das konfigurierte Unternehmen. Exakte Zeit und Zeitzone erhalten; eine ID allein genügt nicht.
+
+Das Backend prüft die Beziehung. Unbekannte Sitzungen blockieren keinen Auftrag und erzeugen keine erfundene Kampagne. Allgemeine Aktionszuordnungen hängen beliebige Sitzungsfelder nicht automatisch an einen Auftrag; nutzen Sie einen explizit geeigneten Connector-Vertrag. Namen und UTM ersetzen keine [Werbekampagnenzuordnung](/de/widget/campaigns).
+
+## Prompt für den CRM-Coding-Assistenten
+
+URL, Protokoll und anonymisiertes JSON separat ergänzen. Das Geheimnis nur über die Serverkonfiguration bereitstellen.
+
+```text
+Integriere dieses CRM mit der eingerichteten Revol-Webhook-Verbindung.
+Prüfe zuerst Checkout, Auftrags-/Status-/Zahlungsspeicherung, Worker,
+bestehende Integration und Tests. Bewahre die vorhandene Geschäftslogik.
+
+Ermittle URL, Protokoll (Incoming webhook oder Commerce snapshot v1),
+Unternehmens-/Quellenbindung, JSON-Beispiel und Feldzuordnung. Lade den
+Schlüssel aus geschützter Konfiguration. Kein erratenes Protokoll,
+kein zweiter Connector, keine ausgehende Signatur für eingehende Requests.
+
+Speichere mit dem Auftrag eine unveränderliche lokale Revision/Änderung
+in derselben Transaktion. Externes HTTP, Schlüsselvalidierung und Revol-
+Payload-Erstellung dürfen den Checkout nicht blockieren. Nach Commit
+legt ein dauerhafter Worker die Outbox atomar mit exakten JSON-Bytes und
+stabiler event_id an. Signiere mit HMAC-SHA256, Protokollpräfix, Quellen-UUID,
+frischem Unix-Zeitstempel und Rohbody. TLS prüfen, Redirects ablehnen.
+
+Verarbeite Auftragsanlage/-änderung, Zahlungs- und Erstattungsfakten.
+Trenne Kunden-, Auftrags-, Ereignis- und Finanz-IDs. Revisionen erhöhen,
+bestätigte Zahlungen nicht überschreiben. Exakte Beträge und explizite,
+unveränderliche Währung verwenden. Teilzahlung bleibt Teilzahlung.
+Finanzszenarien ohne Revisionscursor halten. Ursprüngliche Sitzung nur
+über einen unterstützten Attributionsvertrag weitergeben; keine
+Werbekampagne aus ihrem Namen ableiten.
+
+Dieselben Bytes/IDs mit neuer Signatur, Backoff und Jitter wiederholen;
+Retry-After beachten. Incoming: 202 bedeutet Annahme, nicht Abschluss.
+Commerce: 200 success und passende Identität/Revision im Receipt prüfen.
+Warteschlange über Neustarts erhalten, Reihenfolge pro Auftrag und begrenzte
+Batches. In der Verwaltung Ziele, Ereignisse, maskierten Schlüsselstatus,
+Bestätigungen, Warteschlange, Fehler und autorisierte Wiederholung anzeigen.
+Keine Rücksynchronisierung ohne gesonderte Anforderung.
+
+Teste Checkout bei Revol-Ausfall, Duplikat/verlorene Antwort, geänderten
+Body bei gleicher ID, alte/konfliktbehaftete Revisionen, Teil-/Vollzahlung,
+Erstattung, falsche Signatur, fremdes Unternehmen/Sitzung und Worker-Neustart.
+Gekennzeichnete Tests ohne echte Zahlungen, Erstattungen, Lieferungen oder
+Kundennachrichten verwenden. Dateien, ausgeführte Tests und nötige Einrichtung nennen.
+```
+
+## Abschließende Prüfung
+
+Senden Sie einen markierten Testauftrag, prüfen Sie Absender-CRM, Revol-Journal, Lead und Auftrag. Öffnen Sie die Sitzung und deren Auftragsdetails. Verarbeiten Sie eine neuere Revision und wiederholen Sie die ursprünglichen Bytes: keine Duplikate oder Zustandsrückschritte. Finanzfakten zuerst isoliert oder mit einer eigenen Testquelle prüfen, bevor sie in produktive Berichte gelangen.

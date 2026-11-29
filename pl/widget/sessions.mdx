@@ -1,156 +1,37 @@
 ---
-title: Sesje
-sidebarTitle: Sesje
-description: "Przeglądaj sesje odwiedzających z wizualizacją przepływu stron, śledzeniem w czasie rzeczywistym i historią rozmów"
+title: "Sesje i historia CRM"
+description: "Sprawdzaj wizyty, konwersje oraz powiązane leady i zamówienia."
 ---
 
-## Przegląd
-
-Strona Sesje zapewnia szczegółowy widok wszystkich sesji odwiedzających w ramach kampanii. Kliknij dowolny wiersz kampanii w zakładce Kampanie, aby otworzyć **pełnoekranowy podgląd sesji** — potężne narzędzie do zrozumienia, jak odwiedzający poruszają się po Twojej stronie, jakie strony przeglądają i czy rozpoczynają rozmowy z Twoim agentem AI.
-
-## Podgląd sesji kampanii
-
-Podgląd sesji otwiera się jako pełnoekranowe okno modalne z nazwą kampanii, plakietką statusu i identyfikatorem w nagłówku. Nagłówek udostępnia także szybkie akcje:
-
-| Akcja | Opis |
-|---|---|
-| **Osadź** | Pobierz kod osadzania dla linku śledzącego tej kampanii |
-| **Podgląd** | Podgląd strony docelowej kampanii |
-| **Ustawienia** | Szybki dostęp do źródła, medium, ID kampanii oraz akcji edycji/usuwania |
-
-Podgląd ma dwie główne zakładki: **Na żywo** i **Sesje**.
-
----
-
-## Zakładka Na żywo
-
-Zakładka Na żywo pokazuje **aktywność odwiedzających w czasie rzeczywistym** dla kampanii. Gdy odwiedzający aktywnie przeglądają Twoją stronę poprzez link śledzący tej kampanii, ich przejścia między stronami pojawiają się tutaj w momencie ich wykonania.
-
-### Kanwa na żywo
-
-Lewa strona wyświetla graf przepływu stron w czasie rzeczywistym. Gdy odwiedzający przechodzą między stronami, graf aktualizuje się animowanymi połączeniami pokazującymi ścieżkę z jednej strony na drugą.
-
-**Kontrolki kanwy:**
-
-| Przycisk | Opis |
-|---|---|
-| **Odśwież** | Przeładuj dane na żywo |
-| **Przybliż / Oddal** | Dostosuj poziom powiększenia grafu |
-| **Resetuj powiększenie** | Powróć do domyślnego powiększenia |
-
-Gdy żaden odwiedzający nie jest aktualnie aktywny, kanwa pokazuje pusty stan: *"Brak sesji na żywo — Gdy odwiedzający będą nawigować tę kampanię, ich przejścia między stronami pojawią się tutaj w czasie rzeczywistym."*
-
-### Panel aktywnych odwiedzających
-
-Prawa strona pokazuje listę **aktywnych odwiedzających** ze wskaźnikiem na żywo (pulsująca zielona kropka) i licznikiem. Każda karta aktywnego odwiedzającego pokazuje typ urządzenia, przeglądarkę i aktualną stronę.
-
----
-
-## Zakładka Sesje
-
-Zakładka Sesje pokazuje **wszystkie historyczne sesje** przypisane do tej kampanii. Tutaj analizujesz szczegółowo zachowanie wcześniejszych odwiedzających.
-
-### Graf przepływu stron
-
-Lewa strona wyświetla wizualny **graf przepływu stron** dla wybranej sesji — pionowy łańcuch węzłów stron pokazujący podróż odwiedzającego przez Twoją stronę.
+Otwórz **Śledzenie → Sesje** albo sesje wybranej kampanii. Oba widoki pokazują tę samą sesję i powiązania CRM.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/sessions-details-light.png" alt="Szczegóły sesji" />
-  <img className="hidden dark:block" src="/images/sessions-details-dark.png" alt="Szczegóły sesji" />
+  <img className="block dark:hidden" src="/images/tracking-session-crm-light.png" alt="Revol — CRM &amp; session" />
+  <img className="hidden dark:block" src="/images/tracking-session-crm-dark.png" alt="Revol — CRM &amp; session" />
 </Frame>
 
-#### Filtry
+*Interfejs angielski z danymi demonstracyjnymi. Zrzuty dostosowują się do jasnego lub ciemnego motywu dokumentacji.*
 
-Na górze grafu dwa wiersze interaktywnych filtrów pomagają zawęzić sesje:
+## Znajdź wizytę
 
-| Filtr | Opis |
-|---|---|
-| **Urządzenia** | Filtruj według Komputer, Tablet lub Telefon. Kliknij filtr, aby pokazać tylko sesje z tego typu urządzenia. |
-| **Źródła ruchu** | Filtruj według źródła — Google, Facebook, Instagram, TikTok, Telegram, Direct i ponad 20 innych źródeł. Każde źródło ma swoje logo do szybkiej identyfikacji. |
+Skorzystaj z filtrów i wyszukiwania. Graf stron odtwarza nawigację; wybierz węzeł, aby zobaczyć tytuł, URL, źródło, czas, przewijanie i zdarzenia. Pozostałe karty panelu pokazują sesje i rozmowy.
 
-Aktywne filtry są podświetlone. Kliknij filtr, aby go przełączyć. Lista sesji i graf aktualizują się, aby pokazać pasujące sesje.
+Ikona celu przy **Mniej niż dwa wyświetlenia stron** oznacza konwersję. Nie dodaje wiersza. Liczba stron i konwersja są niezależne: jedna strona może wystarczyć do zakupu.
 
-#### Węzły stron
+## Leady, zamówienia i płatność
 
-Każda strona w podróży odwiedzającego jest pokazana jako **węzeł strony** z:
+Linki CRM znajdują się w górnym nagłówku. W szczegółach zamówień sesji zobaczysz numer, kwotę, walutę, status zamówienia i status płatności. Link prowadzi do odpowiedniego leada i zamówienia Revol.
 
-| Element | Opis |
-|---|---|
-| **Numer** | Kolejny numer strony w wizycie (1, 2, 3...) |
-| **Tytuł strony** | Tytuł HTML strony |
-| **URL strony** | Ścieżka URL (np. `/portfolio`, `/terrazzo`) |
-| **Plakietka czasu** | Czas spędzony na tej stronie (np. "54s", "1m 47s") — pokazana po lewej |
-| **Plakietka przewijania** | Procent głębokości przewijania (np. "72%", "60%") — pokazana po prawej |
+Dane zamówień dotyczą całej sesji, również przy wybranym węźle strony. Jedna sesja może mieć wiele zamówień. Samo zdarzenie konwersji nie dowodzi płatności.
 
-Węzły są połączone **liniami łączącymi SVG** pokazującymi przepływ nawigacji. Kliknij dowolny węzeł strony, aby zobaczyć pełne szczegóły w prawym panelu.
+## Powrót z leada do historii strony
 
-### Prawy panel
+Źródła i sesje są dostępne przy metadanych leada. Link zawiera firmę, ID sesji i jej znacznik czasu, aby otworzyć właściwą historię.
 
-Prawy panel ma trzy podzakładki: **Sesje**, **Szczegóły** i **Rozmowy**.
+Powiązania są widoczne po weryfikacji backendu i uprawnień. Brakujące lub usunięte dane sesji nie uzasadniają zgadywania innego odwiedzającego. Zamówienie CRM może istnieć bez dostępnej historii strony.
 
-#### Podzakładka Sesje
+Konfiguracja: [CRM](/pl/integrations/crm-webhooks), [kampanie](/pl/widget/campaigns), [cele](/pl/widget/goals).
 
-Przewijana lista wszystkich sesji kampanii. Każda karta sesji pokazuje:
+## Sterowanie grafem i panelem
 
-| Element | Opis |
-|---|---|
-| **Ikona źródła** | Logo źródła ruchu (Google, Facebook, Telegram, TikTok, Direct itp.) |
-| **Ikona urządzenia** | Komputer, tablet lub telefon |
-| **Token odwiedzającego** | Unikalny anonimowy identyfikator odwiedzającego (np. `rvl_Bf0G`) |
-| **Plakietka odrzucenia** | Czerwona etykieta "Odrzucenie" jeśli odwiedzający obejrzał tylko jedną stronę |
-| **Czas temu** | Względny czas od sesji (np. "2d temu", "15d temu") |
-| **Liczba stron** | Liczba obejrzanych stron |
-| **Czas trwania** | Łączny czas trwania sesji (np. "6m 54s") |
-| **Przeglądarka** | Nazwa przeglądarki (Chrome, Safari, Firefox, Edge, Samsung Internet) |
-| **Lokalizacja** | Kod kraju i miasto (np. "UA, Kyiv", "DE, Hamburg") |
-
-Kliknij kartę sesji, aby załadować jej graf przepływu stron po lewej stronie. Aktywna sesja jest podświetlona.
-
-Nagłówek pokazuje łączną liczbę sesji i przycisk **Odśwież** do przeładowania listy.
-
-#### Podzakładka Szczegóły
-
-Gdy klikniesz **węzeł strony** na grafie, podzakładka Szczegóły pokazuje pełne informacje o tej konkretnej odsłonie:
-
-**Informacje o stronie:**
-
-| Pole | Opis |
-|---|---|
-| **Tytuł** | Pełny tytuł strony |
-| **URL** | Pełny URL strony (z linkiem zewnętrznym do otwarcia w nowej karcie) |
-| **Strona referująca** | Poprzedni URL strony, z której przybył odwiedzający |
-
-**Zaangażowanie:**
-
-| Pole | Opis |
-|---|---|
-| **Czas na stronie** | Jak długo odwiedzający przebywał na tej stronie |
-| **Głębokość przewijania** | Jak daleko w dół odwiedzający przewinął stronę (procent) |
-| **Odwiedzony o** | Dokładna data i godzina odsłony |
-
-Jeśli żaden węzeł strony nie jest wybrany, panel pokazuje: *"Wybierz węzeł strony, aby zobaczyć szczegóły."*
-
-#### Podzakładka Rozmowy
-
-Jeśli odwiedzający rozpoczął **rozmowę czatową** z Twoim agentem AI podczas sesji, pełna transkrypcja rozmowy pojawia się tutaj — w tym wiadomości odwiedzającego i odpowiedzi agenta.
-
-Jeśli sesja nie ma powiązanej rozmowy, panel pokazuje: *"Brak rozmowy powiązanej z tą sesją."*
-
-<Tip>
-  Podzakładka Rozmowy pozwala zobaczyć dokładny kontekst rozmowy — jakie strony odwiedzający przeglądał przed rozpoczęciem czatu, ile czasu spędził i o czym rozmawiał z agentem AI. Jest to nieocenione do zrozumienia intencji odwiedzających i ulepszania odpowiedzi agenta.
-</Tip>
-
----
-
-## Wskaźniki sesji
-
-Sesje wykorzystują wskaźniki wizualne do szybkiego komunikowania kluczowych informacji:
-
-| Wskaźnik | Znaczenie |
-|---|---|
-| **Logo źródła** | Skąd przybył odwiedzający (Google, Facebook, Instagram, TikTok, Telegram, Direct itp.) |
-| **Ikona urządzenia** | Monitor komputera, tablet lub telefon |
-| **Plakietka "Odrzucenie"** | Odwiedzający obejrzał tylko 1 stronę i opuścił witrynę |
-| **Powracający odwiedzający** | Ten sam token `rvl_` pojawiający się w wielu sesjach |
-| **Plakietki czasu na węzłach** | Czas spędzony na każdej poszczególnej stronie |
-| **Plakietki przewijania na węzłach** | Jak daleko odwiedzający przewinął każdą stronę |
+Użyj odświeżania, powiększania, pomniejszania i resetu. Etykiety urządzeń i źródeł pokazują wybrany kontekst. Węzły mają numer, tytuł, URL oraz dostępne dane czasu i przewijania. Widok kampanii na żywo pokazuje aktywne wizyty, a sesje — zapisane. Prawy panel przełącza listę, szczegóły strony i dostępne rozmowy.

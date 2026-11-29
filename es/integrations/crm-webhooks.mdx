@@ -1,0 +1,181 @@
+---
+title: "Conectar un CRM a Revol"
+description: "Entrega fiable, firmas, escenarios y un prompt para el asistente de programación."
+---
+
+## Flujo de datos
+
+El cliente realiza un pedido, el CRM lo guarda y un worker envía el evento a Revol. El escenario busca o crea el lead y el pedido. Los cambios posteriores y pagos confirmados llegan como eventos nuevos.
+
+El evento del navegador describe comportamiento, no confirma pagos ni es la orden autoritativa de crear un lead. La indisponibilidad de Revol no debe impedir completar el pedido.
+
+## Nueva conexión entrante
+
+Configura el [webhook y los escenarios](/es/integrations/webhook). Este JSON es un formato acordado de ejemplo, no una estructura obligatoria. Asigna sus campos; la ruta del ID es `payload.event_id`.
+
+```json
+{
+  "event_id": "evt-order-1042-created",
+  "event": "order.created",
+  "occurred_at": "2026-11-20T10:30:00Z",
+  "customer": {
+    "id": "customer-18",
+    "name": "Example customer",
+    "phone": "+380000000000"
+  },
+  "order": {
+    "id": "order-1042",
+    "revision": 1,
+    "number": "ORD-1042",
+    "amount": "1500.00",
+    "currency": "UAH"
+  }
+}
+```
+
+| Escenario | Condición | Acciones |
+|---|---|---|
+| Pedido nuevo | `payload.event` = `order.created` | Buscar/crear lead: ID ← `payload.customer.id`, teléfono ← `payload.customer.phone`, nombre ← `payload.customer.name`. Buscar/crear pedido: ID ← `payload.order.id`, lead ← `id` anterior, importe ← `payload.order.amount`, moneda ← `payload.order.currency`, número ← `payload.order.number`. |
+| Cambio de pedido | `payload.event` = `order.updated` | Buscar sin crear y actualizar campos permitidos. Clave de orden ← `payload.order.id`, revisión ← `payload.order.revision`. |
+| Pago | `payload.event` = `payment.recorded` | Buscar pedido y registrar pago con ID externo, ID del pedido, importe positivo, moneda y fecha. Sin control de revisiones. |
+| Reembolso | `payload.event` = `payment.refunded` | Nuevo ID externo, ID externo del pago original, importe positivo, moneda y fecha. Sin control de revisiones. |
+
+Añade `payment` o `refund` al formato acordado y asigna sus campos. Separa los ID de pedido, evento, pago y reembolso. Utiliza decimales exactos o unidades menores enteras, sin aritmética binaria de coma flotante.
+
+## Firma y respuestas
+
+La URL es `https://revol-ai.app/api/integrations/incoming/{source_uuid}`. Envía un objeto JSON de hasta 256 KiB. Firma los bytes exactos con HMAC-SHA256 en hexadecimal minúsculo:
+
+```text
+incoming-v1
+{source_uuid}
+{unix_timestamp}
+{raw_json_body}
+```
+
+Cabeceras: `X-Revol-Timestamp` y `X-Revol-Signature`. La tolerancia es de 300 segundos; sincroniza el reloj. Serializa una vez y guarda: el reintento conserva ID y cuerpo, pero renueva fecha y firma.
+
+```php
+<?php
+// The worker reads the exact bytes saved in its durable outbox.
+$endpoint = getenv('REVOL_WEBHOOK_URL');
+$secret = getenv('REVOL_WEBHOOK_SECRET');
+$rawBody = file_get_contents('event.json');
+if (!$endpoint || !$secret || $rawBody === false) {
+    throw new RuntimeException('Missing webhook configuration or payload');
+}
+$sourceUuid = basename(parse_url($endpoint, PHP_URL_PATH));
+$timestamp = (string) time();
+$signature = hash_hmac('sha256',
+    "incoming-v1\n{$sourceUuid}\n{$timestamp}\n{$rawBody}", $secret);
+
+$ch = curl_init($endpoint);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => $rawBody,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'X-Revol-Timestamp: '.$timestamp,
+        'X-Revol-Signature: '.$signature,
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_CONNECTTIMEOUT => 5,
+    CURLOPT_TIMEOUT => 20,
+]);
+$response = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+$error = curl_error($ch);
+curl_close($ch);
+// Persist status/response/error in the delivery record.
+// For this endpoint, 202 means accepted; inspect processing in Revol's journal.
+```
+
+Es un solo intento. Ejecútalo desde una cola duradera con tratamiento de respuestas:
+
+| Respuesta | Acción |
+|---|---|
+| `202` | Guarda la aceptación; consulta el resultado final en el registro de Revol. |
+| `401` | Comprueba clave, fecha, bytes y acceso. |
+| `409` | Investiga ID reutilizado con otro cuerpo . |
+| `422` | Corrige JSON, ID ausente o validación. |
+| `429`, `503`, timeout, error de servidor | Reintenta los mismos bytes con espera creciente y variación aleatoria; respeta `Retry-After`. La pausa devuelve `503`. |
+
+El límite es de 120 solicitudes por minuto. Limita la concurrencia. La aceptación HTTP no confirma la finalización de todos los escenarios.
+
+## Entrega duradera en el CRM
+
+1. Guarda pedido y cambio local inmutable en una transacción. No llames a Revol, compruebes su secreto ni construyas su JSON de transporte dentro del checkout.
+2. Un worker prepara el outbox desde cambios confirmados. Guarda atómicamente ID y bytes exactos antes del envío.
+3. Reintenta tras fallos de red y reinicios. Conserva el orden de revisiones de cada pedido sin bloquear los demás.
+4. No elimines trabajo pendiente. Al limpiar cuerpos entregados, conserva identidades y confirmaciones. No registres secretos en logs.
+5. En la administración de pedidos muestra destinos activos, eventos, estado activo/pausado, estado enmascarado de la clave, última confirmación, cola y errores. Permite reintentos a usuarios autorizados.
+
+## Conector existente de pedidos completos
+
+Una conexión migrada del CRM utiliza **Commerce snapshot v1** y un escenario consultable. Conserva el formato acordado; no cambies el endpoint sin adaptar ambos extremos.
+
+| Elemento | Commerce snapshot v1 |
+|---|---|
+| Endpoint | `/api/integrations/commerce/{source_uuid}` |
+| Prefijo de firma | `commerce-v1`, seguido de UUID, fecha y cuerpo separados por los mismos saltos de línea |
+| Eventos | `order.created`, `order.updated`, `payment.recorded`, `payment.refunded` |
+| Cuerpo | Estado completo: `schema_version`, `event_id`, `event_type`, `source` y `company_id` configurados, `source_order_id`, `external_order_id`, `revision`, cliente, artículos, entrega, estados, importes y pagos. Usa el JSON demostrativo de la conexión como plantilla exacta. |
+| Confirmación | `200`, `success: true` y confirmación de evento, lead, pedido y revisión. `stale: true` identifica una revisión antigua omitida. |
+
+Los estados de pedido, pago y entrega son independientes. Los pagos solo se añaden y los totales deben coincidir con el registro. El pago completo se refleja en el estado pagado del pedido Revol; el parcial no. Un reembolso no implica envío ni transferencia iniciada por Revol.
+
+Un gestor autorizado puede editar el pedido importado en Revol. Un snapshot más reciente puede reemplazar importe y estado operativo; un duplicado o una revisión antigua no borra los cambios locales. Editar Revol no actualiza automáticamente el CRM externo.
+
+## Conservar sesión y campaña
+
+Para el conector completo, guarda el contexto original del tracker al aceptar el pedido. Envía `session_id` y `session_created_at` en el objeto de atribución acordado y dentro de la empresa configurada. Conserva fecha exacta y zona horaria: solo el ID no basta.
+
+El backend verifica la relación. Una sesión desconocida no bloquea el pedido ni inventa una campaña. La asignación genérica de acciones no adjunta automáticamente campos arbitrarios de sesión; utiliza un contrato que admita atribución. Un nombre o UTM no sustituye la [vinculación explícita de publicidad](/es/widget/campaigns).
+
+## Prompt para el asistente que modifica el CRM
+
+Proporciona por separado URL, protocolo y JSON anonimizado. El secreto debe estar en la configuración del servidor, no en el prompt.
+
+```text
+Integra este CRM con la conexión webhook configurada en Revol. Inspecciona
+checkout, persistencia de pedidos/estados/pagos, workers, integración actual
+y pruebas. Conserva la lógica de negocio existente.
+
+Obtén URL, protocolo Incoming webhook o Commerce snapshot v1, vinculación
+empresa/fuente, JSON representativo y asignación de campos. Lee el secreto
+de configuración protegida. No adivines el protocolo, crees un segundo
+conector ni uses la firma saliente para solicitudes entrantes.
+
+Guarda una revisión/cambio local inmutable en la misma transacción del
+pedido. HTTP externo, validación del secreto y construcción del JSON Revol
+no deben bloquear checkout. Tras commit, un worker duradero prepara
+atómicamente el outbox con bytes exactos y event_id estable. Firma con
+HMAC-SHA256, prefijo del protocolo, UUID de fuente, fecha Unix nueva y
+cuerpo original. Verifica TLS y rechaza redirecciones.
+
+Procesa creación/cambios del pedido y hechos de pago/reembolso. Separa
+ID de cliente, pedido, evento y hecho financiero. Incrementa revisiones.
+No sobrescribas pagos confirmados. Usa aritmética exacta y moneda explícita
+e inmutable. Un pago parcial no es completo. Los escenarios financieros
+no usan cursor de revisiones. Conserva la sesión original solo mediante
+un contrato de atribución compatible; no deduzcas publicidad por el nombre.
+
+Reintenta mismos bytes/ID con firma nueva, backoff y jitter; respeta
+Retry-After. Incoming: 202 es aceptación, no procesamiento terminado.
+Commerce: valida 200 success e identidad/revisión de la confirmación.
+Conserva la cola tras reinicios, orden por pedido y lotes limitados.
+Muestra destinos, eventos, estado enmascarado de clave, confirmaciones,
+cola, errores y reintentos autorizados en administración. No añadas
+sincronización inversa sin un requisito independiente.
+
+Prueba checkout con Revol caído, duplicado/respuesta perdida, otro cuerpo
+con mismo ID, revisiones antiguas/conflictivas, pago parcial/completo,
+reembolso, firma incorrecta, empresa/sesión ajena y reinicio del worker.
+Usa pruebas identificadas sin cobros, reembolsos, envíos ni avisos reales
+a clientes. Resume archivos, pruebas realizadas y configuración pendiente.
+```
+
+## Verificación
+
+Envía un pedido de prueba identificado y comprueba CRM emisor, registro, lead y pedido Revol. Abre la sesión y los detalles del pedido. Aplica una revisión nueva y reenvía los bytes originales: no debe haber duplicados ni regresión. Prueba pagos y reembolsos en aislamiento o con una fuente de pruebas antes de introducir hechos financieros en informes reales.

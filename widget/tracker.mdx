@@ -1,249 +1,58 @@
 ---
-title: Dashboard
-sidebarTitle: Dashboard
-description: "Real-time analytics dashboard with KPIs, traffic charts, geographic data, and campaign performance"
+title: "Website tracking"
+description: "Follow visits, goals, advertising campaigns and CRM outcomes in one workflow."
 ---
 
-## Overview
-
-The Revol Tracker monitors visitor activity on your website. It collects session data, pageviews, custom events, and campaign attribution — all through the same script that powers the chat widget. No additional code needed.
-
-The Dashboard provides a real-time overview of your website's traffic and visitor behavior. Data refreshes automatically every **60 seconds**.
+Revol Tracking connects website behavior with conversations, leads and orders. Install the company's [widget and tracker script](/en/widget/installation), then open **Tracking** in that company's workspace.
 
 <Frame>
-  <img className="block dark:hidden" src="/images/tracker-analitiks-light.png" alt="Tracker analytics dashboard" />
-  <img className="hidden dark:block" src="/images/tracker-analitiks-dark.png" alt="Tracker analytics dashboard" />
+  <img className="block dark:hidden" src="/images/tracking-session-crm-light.png" alt="Revol — CRM &amp; session" />
+  <img className="hidden dark:block" src="/images/tracking-session-crm-dark.png" alt="Revol — CRM &amp; session" />
 </Frame>
 
-### Data Availability
+*English interface with demonstration data. Screenshots follow the documentation’s light or dark theme.*
 
-Analytics data is stored in monthly partitions and cleaned up automatically based on your plan:
+## Your daily workflow
 
-| Plan | Data Retention |
+| Tab | What to use it for |
 |---|---|
-| Free | 3 months |
-| Premium | 12 months |
-| Professional | 24 months |
+| Dashboard | Sessions, visitors, received forms, sessions with conversion, traffic trends and campaign performance. |
+| Goals | Publish business rules and inspect recorded achievements and attribution. |
+| Campaigns | Manage tracking links and sources, or open connected Google/Meta advertising reports. |
+| Sessions | Open an individual visit and its page/event chronology. |
+| Events | Configure observed website actions and the conversion marker used by session analytics. |
+| Triggers | Configure reactions to website behavior. |
+| Activity Log | Inspect recorded events with filters and pagination. |
+| Phone Swap | Review campaign-based phone replacement. |
 
-### Filters
+## From a visit to a sale
 
-Use filters to narrow down the dashboard data:
+1. Create the [tracking campaign](/en/widget/campaigns) and, for paid traffic, map it to the actual advertising account and campaign.
+2. Define the website events you need, such as product view, form start and accepted material order. Mark the relevant event as a conversion for session analytics.
+3. Publish the [business goal and attribution policy](/en/widget/goals) before the actions you want to measure.
+4. Send accepted CRM orders and confirmed payment facts through a [server webhook](/en/integrations/crm-webhooks).
+5. Inspect the lead's source and linked session, then compare campaign spend with the selected goal in [Google/Meta reports](/en/integrations/advertising).
 
-**Quick period selector:**
+A browser event alone does not create the CRM lead in this order flow. The signed server order event is the source for lead/order synchronization.
 
-| Period | Description |
-|---|---|
-| **24h** | Last 24 hours |
-| **7d** | Last 7 days (default) |
-| **30d** | Last 30 days |
-| **90d** | Last 90 days |
+## Understand the counters
 
-**Advanced filters** (dropdown):
+**Sessions with conversion** counts sessions that contain an event marked as a conversion. One session can contain several events and several goal achievements. A published goal has its own source, version and repeat rule; its count is not automatically the same as the session counter.
 
-| Filter | Description |
-|---|---|
-| **Device** | Desktop, Mobile, or Tablet |
-| **Country** | Filter by country (2-letter ISO code) |
-| **Source** | UTM source (e.g., google, facebook) |
-| **Page URL** | Filter by specific page |
-| **Browser** | Chrome, Firefox, Safari, etc. |
-| **OS** | Windows, macOS, iOS, Android, etc. |
-| **Bounce** | Show only bounced or non-bounced sessions |
-| **Campaign** | Select from your campaigns list |
-| **Medium** | cpc, organic, social, email, referral |
-| **Date From** | Custom start date |
-| **Date To** | Custom end date |
+**Fewer than two pageviews** describes page count. A customer can order on a single product page and still have this label alongside a conversion icon.
 
-<Tip>
-  Without filters, the dashboard uses pre-aggregated data for fast loading. When filters are applied, it switches to raw queries for accurate results — this may take slightly longer.
-</Tip>
+A registered order is not a payment. Use the paid-order goal for an order confirmed paid, and payment/refund facts for verified financial reporting. The same customer may have multiple sessions and orders.
 
----
+## Inspect the customer's path
 
-## KPI Cards
+Open a session directly or from a campaign. Both views show the same chronology and CRM order information. The session header links to its related CRM records; order details include amount, order status and payment status. In the lead card, the source/session links sit with the lead's metadata.
 
-The top row shows 6 key performance indicators. Each card displays the current value, a **trend percentage** compared to the previous period of equal length, and a **7-day sparkline** chart.
+Reports reflect the selected company, period and available data. Use server filters and pagination for detailed lists. The tracker is an analytics record, not a replacement for your CRM's delivery queue or financial ledger.
 
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-kpi-light.png" alt="KPI cards" />
-  <img className="hidden dark:block" src="/images/tracker-kpi-dark.png" alt="KPI cards" />
-</Frame>
+See [sessions and CRM links](/en/widget/sessions), [goals](/en/widget/goals) and [campaign setup](/en/widget/campaigns).
 
-### Sessions
+## Dashboard filters and charts
 
-Total number of visitor sessions in the selected period. A session starts when a visitor loads your website and ends after 30 minutes of inactivity or when they leave.
+Select 24h, 7 days, 30 days or 90 days, or add date limits with **+ Filter**. Additional filters cover device, country, source, page URL, browser, operating system, campaign and medium. Active filters appear as removable chips.
 
-**Calculation:** `COUNT(*)` from all sessions in the period.
-
-### Unique Visitors
-
-Number of distinct visitors, identified by a unique browser token. One person visiting your site 5 times = 1 unique visitor but 5 sessions.
-
-**Calculation:** `COUNT(DISTINCT guest_token)` from sessions.
-
-### Bounce Rate
-
-Percentage of sessions where the visitor viewed only one page and left without further interaction. A lower bounce rate generally indicates better engagement.
-
-**Calculation:** `(sessions with 1 pageview / total sessions) × 100%`
-
-<Note>
-  The trend arrow for bounce rate is **inverted** — a decrease (green arrow) means improvement, while an increase (red arrow) means more visitors are leaving after one page.
-</Note>
-
-### Avg Duration
-
-Average time visitors spend on your website per session, displayed in seconds or minutes.
-
-**Calculation:** `AVG(duration_seconds)` across all sessions.
-
-### Pages / Visit
-
-Average number of pages viewed per session. Higher values indicate visitors are exploring more of your content.
-
-**Calculation:** `AVG(pages_visited)` across all sessions.
-
-### Conversions
-
-Number of unique sessions that triggered at least one event marked as a **Conversion Goal**. You define which events count as conversions in the Events tab.
-
-**Calculation:** `COUNT(DISTINCT session_id)` where the session contains at least one event with `is_conversion = true`.
-
-<Tip>
-  To set up conversions, go to the **Events** tab, create or edit an event, and toggle the **"Conversion Goal"** switch. Any event type can be a conversion — form submissions, button clicks, page views, or custom events.
-</Tip>
-
----
-
-## Sessions Over Time
-
-An area chart showing traffic trends over the selected period. Two overlaid lines:
-
-- **Sessions** — total sessions per day
-- **Visitors** — unique visitors per day
-
-Use this to identify traffic spikes, trends, and the gap between total visits and unique visitors (repeat visit ratio).
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-sessions-chart-light.png" alt="Sessions over time chart" />
-  <img className="hidden dark:block" src="/images/tracker-sessions-chart-dark.png" alt="Sessions over time chart" />
-</Frame>
-
-## New vs Returning
-
-A donut chart showing the split between:
-
-- **New visitors** — first-time visitors (only 1 session ever)
-- **Returning visitors** — visitors who have been to your site before (2+ sessions)
-
-A healthy mix depends on your business: content sites aim for more returning visitors, while ad-driven landing pages expect mostly new visitors.
-
----
-
-## Top Pages
-
-A table of the 10 most visited pages, showing:
-
-| Column | Description |
-|---|---|
-| **Page URL** | The page path |
-| **Views** | Total pageview count |
-| **Avg Time** | Average time spent on the page (milliseconds converted to readable format) |
-| **Avg Scroll** | Average scroll depth percentage — how far down visitors scroll |
-
-Use this to identify your most popular content and pages where visitors engage the most (or the least).
-
-<Frame>
-  <img className="block dark:hidden" src="/images/tracker-top-pages-light.png" alt="Top pages table" />
-  <img className="hidden dark:block" src="/images/tracker-top-pages-dark.png" alt="Top pages table" />
-</Frame>
-
-## Traffic Sources
-
-Top 15 traffic sources by visitor count, with source logos (Google, Facebook, TikTok, etc.) and metrics:
-
-| Column | Description |
-|---|---|
-| **Source** | Where the visitor came from (utm_source or referrer) |
-| **Visitors** | Unique visitor count from this source |
-| **Bounce Rate** | Percentage of single-page sessions from this source |
-
-Sessions without a source are grouped as **"direct"** (typed URL or bookmark).
-
----
-
-## Visitor Globe
-
-An interactive 3D globe visualization showing where your visitors are located. Countries with more traffic appear as brighter hotspots.
-
-## All Countries
-
-A detailed list of countries with:
-
-| Column | Description |
-|---|---|
-| **Country** | Flag icon and country name |
-| **Sessions** | Total sessions from this country |
-| **Unique Visitors** | Distinct visitors from this country |
-
-The globe and country list use the visitor's IP-based geolocation data.
-
----
-
-## Session Duration
-
-A histogram showing how long visitors stay on your site, grouped into 6 buckets:
-
-| Bucket | Description |
-|---|---|
-| **0–10s** | Very short visits (likely bounces) |
-| **10–30s** | Quick glances |
-| **30–60s** | Brief visits |
-| **1–3 min** | Moderate engagement |
-| **3–10 min** | Good engagement |
-| **10+ min** | Deep engagement |
-
-## Scroll Depth
-
-A histogram showing how far visitors scroll on your pages, in 4 buckets:
-
-| Bucket | Description |
-|---|---|
-| **0–25%** | Saw only the top of the page |
-| **25–50%** | Scrolled to the middle |
-| **50–75%** | Read most of the page |
-| **75–100%** | Reached the bottom |
-
-Use this to understand if visitors are reading your full content or dropping off early.
-
-## Hourly Traffic
-
-A 24-hour bar chart showing session distribution by hour of day (0–23). Identifies peak traffic hours — useful for scheduling campaigns, support staffing, or content publishing.
-
----
-
-## Top Events
-
-A bar chart of the 6 most fired event definitions. Events are custom actions you define in the Events tab (clicks, form submissions, scroll triggers, etc.).
-
-## Trigger Activity
-
-A bar chart of the 6 most active triggers. Triggers are automated actions (popups, overlays, alerts) that fire based on visitor behavior rules you define in the Triggers tab.
-
----
-
-## Campaign Performance
-
-A table of the top 10 campaigns plus a **(Direct / Organic)** row for unattributed traffic:
-
-| Column | Description |
-|---|---|
-| **Campaign** | Campaign name (from UTM parameters or manually created) |
-| **Sessions** | Total sessions attributed to this campaign |
-| **Events** | Number of tracked events fired in campaign sessions |
-| **Triggers** | Number of trigger activations in campaign sessions |
-| **Phone Swaps** | Phone number substitution events |
-| **Bounce Rate** | % of single-page sessions |
-| **Avg Duration** | Average session duration in seconds |
-| **Conversations** | Number of chat conversations started |
-| **Conversion Rate** | % of sessions with at least one conversion event |
+The dashboard charts show sessions over time, new/returning visitors, sources, countries, top pages, visit duration, scroll depth and activity by hour. Event and trigger charts summarize recorded actions. The campaign table compares sessions, events, triggers, phone swaps, conversations and the share of sessions with conversion. Read each chart using its unit: pageviews, events and unique sessions are not interchangeable.

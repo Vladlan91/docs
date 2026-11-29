@@ -1,129 +1,40 @@
 ---
-title: Przegląd integracji
-sidebarTitle: Przegląd
-description: "Połącz agentów AI z kanałami komunikacji, narzędziami produktywności i platformami reklamowymi"
+title: "Integracje"
+description: "Połącz CRM, kanały komunikacji, konta reklamowe i narzędzia zewnętrzne."
 ---
 
+Integracje Revol należą do firmy. Przed dodaniem połączenia wybierz właściwą firmę. Uprawnienia określają, którzy członkowie zespołu i agenci mogą z niego korzystać.
+
 <Frame>
-  <img className="block dark:hidden" src="/images/integrations-overview-light.png" alt="Przegląd integracji" />
-  <img className="hidden dark:block" src="/images/integrations-overview-dark.png" alt="Przegląd integracji" />
+  <img className="block dark:hidden" src="/images/integrations-overview-light.png" alt="Katalog integracji z webhookami przychodzącymi i wychodzącymi" />
+  <img className="hidden dark:block" src="/images/integrations-overview-dark.png" alt="Katalog integracji z webhookami przychodzącymi i wychodzącymi" />
 </Frame>
 
-## Czym są integracje?
+*Interfejs angielski z danymi demonstracyjnymi. Zrzuty dostosowują się do jasnego lub ciemnego motywu dokumentacji.*
 
-Integracje łączą Twoich agentów AI z zewnętrznymi usługami — dzięki czemu mogą odbierać połączenia telefoniczne, odpowiadać w komunikatorach, wysyłać e-maile, tworzyć dokumenty i pobierać dane analityczne. Każda integracja daje agentowi zestaw **narzędzi**, które może wywoływać podczas rozmów.
+## Wybierz połączenie
 
-Aby pracować z Revol przez ChatGPT lub Claude, skorzystaj z [instrukcji połączenia MCP](/pl/integrations/mcp). Konfiguracja zaczyna się w asystencie i korzysta z OAuth Revol.
+| Połączenie | Kierunek i zastosowanie |
+|---|---|
+| [Webhook przychodzący](/pl/integrations/webhook) | CRM lub serwer wysyła zdarzenia do Revol. Scenariusze tworzą i aktualizują leady oraz zamówienia, rejestrują płatności i zwroty. |
+| [Webhook wychodzący](/pl/integrations/webhook#webhook-wychodzący) | Revol wysyła JSON do Twojego systemu po wywołaniu narzędzia webhooka. |
+| [Serwer MCP](/pl/integrations/mcp) | Agent korzysta z narzędzi udostępnionych przez system zewnętrzny. |
+| [Google Ads i Meta Ads](/pl/integrations/advertising) | Połączenie kont reklamowych, raporty kampanii i porównanie z celami Revol. |
+| [Google Workspace](/pl/integrations/google-workspace) | Poczta, kalendarz i pliki dla narzędzi agenta. |
+| [Komunikatory](/pl/integrations/messengers) | Odbieranie i obsługa rozmów z połączonych kanałów. |
+| [Telefonia](/pl/integrations/voip) | Połączenie obsługiwanych dostawców telefonii. |
 
-## Dostępne integracje
+## Dodaj integrację
 
-<CardGroup cols={2}>
-  <Card title="Telefonia" icon="phone" href="/integrations/voip">
-    Twilio, Ringostat, Binotel — połączenia telefoniczne i SMS obsługiwane przez AI
-  </Card>
-  <Card title="Komunikatory" icon="comments" href="/integrations/messengers">
-    Telegram, WhatsApp, Instagram DM, Facebook Messenger
-  </Card>
-  <Card title="Google Workspace" icon="google" href="/integrations/google-workspace">
-    Gmail, Docs, Sheets, Drive, Calendar, Meet
-  </Card>
-  <Card title="Kampanie reklamowe" icon="chart-line" href="/integrations/advertising">
-    Google Ads, Facebook Ads — analityka i zarządzanie kampaniami
-  </Card>
-  <Card title="Własny Webhook" icon="webhook" href="/integrations/webhook">
-    Wysyłaj dane o leadach do dowolnego CRM lub zewnętrznego systemu
-  </Card>
-</CardGroup>
+1. Otwórz **Integracje → Dodaj integrację** i wybierz typ połączenia.
+2. Wybierz firmę odbiorcy, nadaj czytelną nazwę i skonfiguruj dostawcę. OAuth służy do autoryzacji i wyboru konta; webhook korzysta z adresu oraz klucza podpisu.
+3. Otwórz zapisane połączenie i sprawdź jego stan oraz ustawienia.
+4. Dla agenta włącz potrzebne narzędzia. Scenariusze webhooka przychodzącego działają niezależnie od agenta i nie wymagają MCP.
 
-## Jak to działa
+Dla CRM zacznij od [instrukcji i gotowego promptu](/pl/integrations/crm-webhooks), obejmujących dostarczanie w tle, zdarzenia, mapowanie i kontrolę całego przepływu.
 
-Każda integracja działa według tego samego schematu:
+## Sprawdź cały przepływ
 
-<Steps>
-  <Step title="Połącz">
-    Dodaj integrację ze strony Integracje. W zależności od dostawcy, wprowadzasz dane uwierzytelniające API (VoIP, Telegram) lub przechodzisz przez OAuth (Google, Meta).
-  </Step>
-  <Step title="Zweryfikuj">
-    Revol testuje Twoje dane uwierzytelniające w API dostawcy i pobiera dostępne zasoby (numery telefonów, informacje o bocie, połączone konta).
-  </Step>
-  <Step title="Udostępnij narzędzia">
-    Po weryfikacji Revol automatycznie tworzy **narzędzia agenta** na podstawie typu integracji. Na przykład połączenie z Gmail daje agentom narzędzia `send_email`, `read_inbox`, `search_emails` i inne.
-  </Step>
-  <Step title="Przypisz do agenta">
-    W zakładce **Narzędzia** agenta włącz potrzebne narzędzia. Następnie dodaj je do węzłów workflow — agent może wywoływać te narzędzia podczas rozmów za pomocą wywoływania funkcji LLM.
-  </Step>
-</Steps>
+Zapisane połączenie i poprawna konfiguracja to pierwsze kroki. Wyślij oznaczone zdarzenie testowe, sprawdź **Dziennik → Szczegóły**, a następnie leada i zamówienie. Dla reklam otwórz **Śledzenie → Kampanie → Reklamy**, sprawdź synchronizację i okres raportu.
 
-## Metody uwierzytelniania
-
-| Metoda | Używana przez | Jak działa |
-|---|---|---|
-| **API Key / Token** | Twilio, Ringostat, Binotel, Telegram | Wprowadź dane uwierzytelniające w kreatorze. Przechowywane zaszyfrowane w bazie danych. |
-| **Google OAuth 2.0** | Gmail, Docs, Sheets, Drive, Calendar, Meet, Google Ads | Kliknij „Połącz z Google", autoryzuj na ekranie zgody. Revol przechowuje refresh token i automatycznie odświeża tokeny dostępu. |
-| **Meta OAuth** | WhatsApp, Instagram, Facebook Messenger, Facebook Ads | Kliknij „Połącz z Meta", autoryzuj przez Meta. Revol wymienia kod na długoterminowy token (~60 dni). |
-| **Webhook URL** | Własny Webhook | Bez uwierzytelniania — podajesz docelowy URL i opcjonalne nagłówki. |
-
-## Kanały
-
-**Kanał** to połączenie między integracją a konkretnym agentem AI. Jedna integracja (np. Twoje konto Twilio) może obsługiwać wielu agentów przez oddzielne kanały.
-
-Dostępne typy kanałów:
-
-| Kanał | Wymaga integracji | Opis |
-|---|---|---|
-| **Widget webowy** | Nie | Wbudowany widget czatu na Twoją stronę internetową |
-| **Telefon** | Integracja VoIP | Przychodzące/wychodzące połączenia głosowe i SMS |
-| **Telegram** | Integracja Telegram | Wiadomości bota w Telegram |
-| **WhatsApp** | Integracja WhatsApp | Wiadomości WhatsApp Business |
-| **Instagram** | Integracja Instagram | Wiadomości bezpośrednie Instagram |
-
-Aby skonfigurować kanał, przejdź do zakładki **Kanały** agenta, wybierz typ kanału i wskaż, której integracji użyć.
-
-## Bezpieczeństwo webhooków
-
-Wszystkie przychodzące endpointy webhooków (połączenia VoIP, wiadomości z komunikatorów) są chronione przez:
-
-- **Walidacja podpisu** — kryptograficzna weryfikacja autentyczności żądania dla każdego dostawcy
-- **Idempotentność** — wykrywanie duplikatów webhooków, aby zapobiec podwójnemu przetwarzaniu
-- **Ograniczanie częstotliwości** — 120 żądań na minutę na kanał
-- **Lista dozwolonych IP** — tam, gdzie dostawca to obsługuje (np. Binotel)
-
-## Wszystkie integracje
-
-| Integracja | Kategoria | Autoryzacja | Narzędzia |
-|---|---|---|---|
-| Twilio | Telefonia | API Key | 3 narzędzia — połączenia, SMS, historia połączeń |
-| Ringostat | Telefonia | API Key | 2 narzędzia — połączenia, historia połączeń |
-| Binotel | Telefonia | API Key | 2 narzędzia — połączenia, historia połączeń |
-| Telegram | Komunikator | Bot Token | 6 narzędzi — wiadomości, pliki, historia, edycja, usuwanie |
-| WhatsApp Business | Komunikator | Meta OAuth | 6 narzędzi — wiadomości, szablony, multimedia, historia |
-| Instagram DM | Komunikator | Meta OAuth | 6 narzędzi — wiadomości, multimedia, historia, komentarze |
-| Facebook Messenger | Komunikator | Meta OAuth | 6 narzędzi — wiadomości, szablony, multimedia, przyciski |
-| Gmail | Produktywność | Google OAuth | 6 narzędzi — wysyłanie, czytanie, wyszukiwanie, odpowiadanie, szkice |
-| Google Docs | Produktywność | Google OAuth | 5 narzędzi — tworzenie, czytanie, dopisywanie, wyszukiwanie, eksport |
-| Google Sheets | Produktywność | Google OAuth | 7 narzędzi — czytanie, pisanie, dopisywanie, wyszukiwanie, tworzenie |
-| Google Drive | Produktywność | Google OAuth | 8 narzędzi — lista, wyszukiwanie, przesyłanie, udostępnianie, foldery |
-| Google Calendar | Produktywność | Google OAuth | 6 narzędzi — wydarzenia, dostępność, wolne terminy |
-| Google Meet | Produktywność | Google OAuth | 1 narzędzie — tworzenie linku do spotkania |
-| Google Ads | Reklama | Google OAuth | 3 narzędzia — kampanie, słowa kluczowe, wstrzymanie |
-| Facebook Ads | Reklama | Meta OAuth | 4 narzędzia — kampanie, zestawy reklam, statystyki, wstrzymanie |
-| Własny Webhook | CRM | URL | 2 narzędzia — wysyłanie danych, test połączenia |
-
-**Łącznie: 67 narzędzi agenta** w 16 integracjach.
-
-## Następne kroki
-
-<CardGroup cols={2}>
-  <Card title="Konfiguracja VoIP" icon="phone" href="/integrations/voip">
-    Połącz Twilio, Ringostat lub Binotel dla połączeń telefonicznych AI
-  </Card>
-  <Card title="Konfiguracja komunikatorów" icon="comments" href="/integrations/messengers">
-    Połącz Telegram, WhatsApp, Instagram lub Facebook
-  </Card>
-  <Card title="Google Workspace" icon="google" href="/integrations/google-workspace">
-    Połącz Gmail, Docs, Sheets, Drive, Calendar, Meet
-  </Card>
-  <Card title="Reklama" icon="chart-line" href="/integrations/advertising">
-    Połącz Google Ads lub Facebook Ads
-  </Card>
-</CardGroup>
+Przyjęcie zamówienia, obserwacja zdarzenia strony, odczyt raportu reklamowego i wywołanie MCP to odrębne operacje. [Śledzenie](/pl/widget/tracker) łączy sesję klienta z wynikiem CRM.

@@ -1,84 +1,119 @@
 ---
-title: Webhook Personalizado
-sidebarTitle: Webhook
-description: "Envíe datos de leads a cualquier CRM o sistema externo vía HTTP"
+title: "Webhooks entrantes y salientes"
+description: "Recibe eventos del CRM, configura escenarios y envía JSON firmado desde Revol."
 ---
 
-## Descripción General
+## Webhook entrante
 
-El Webhook Personalizado es la integración más simple — envía solicitudes HTTP a cualquier URL que usted especifique. Úselo para enviar datos de leads a un CRM, activar automatizaciones en Zapier/Make, o conectarse a cualquier sistema con una API.
+Un webhook entrante recibe un evento del servidor y ejecuta los escenarios de la conexión. Puede buscar o crear leads, crear o actualizar pedidos y registrar hechos de pago o reembolso.
 
-Sin OAuth, sin SDK — solo una URL destino y encabezados opcionales.
+Abre **Integraciones → Añadir integración → Webhook entrante**, selecciona empresa y nombre. En **Configuración**, copia la URL de recepción y configura la clave en la gestión de acceso. Guarda la clave en el servidor del remitente.
 
-## Configuración
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-settings-light.png" alt="URL de recepción, pausa y gestión de acceso" />
+  <img className="hidden dark:block" src="/images/incoming-settings-dark.png" alt="URL de recepción, pausa y gestión de acceso" />
+</Frame>
 
-<Steps>
-  <Step title="Agregar Integración">
-    Vaya a **Integraciones** → **Agregar Integración** → seleccione **Webhook Personalizado** de la categoría CRM.
-  </Step>
-  <Step title="Configurar">
-    | Campo | Requerido | Descripción |
-    |---|---|---|
-    | **URL del Webhook** | Sí | El endpoint al que enviar datos |
-    | **Secreto del Webhook** | No | Secreto para firma HMAC-SHA256 de solicitudes |
-    | **Encabezados** | No | Encabezados HTTP personalizados (formato JSON, por ejemplo, `Authorization: Bearer ...`) |
-  </Step>
-  <Step title="Probar">
-    Haga clic en **Probar Conexión**. Revol envía un payload de prueba y verifica que la URL responda con un estado 2xx.
-  </Step>
-</Steps>
+*Interfaz en inglés con datos demostrativos. Las capturas siguen el tema claro u oscuro de la documentación.*
 
-## Herramientas del Agente
+La conexión determina el destinatario. Otro ID de empresa en el JSON no concede acceso a esa empresa. La configuración lista no confirma una entrega; la última ejecución correcta confirma un evento realmente procesado.
 
-| Herramienta | Descripción |
+## Escenarios
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenarios-light.png" alt="Escenarios del webhook entrante" />
+  <img className="hidden dark:block" src="/images/incoming-scenarios-dark.png" alt="Escenarios del webhook entrante" />
+</Frame>
+
+Selecciona **Añadir escenario** y completa tres pasos:
+
+1. **Evento** — indica un nombre, pega un JSON representativo y lee los campos. Selecciona las condiciones: deben cumplirse todas. Para cada evento no necesitas condiciones.
+2. **Acciones** — añade pasos en orden. Utiliza campos del evento, valores fijos o resultados anteriores. Busca al cliente antes de crear el pedido y el pedido antes de registrar el pago.
+3. **Comprobación** — prueba el borrador, revisa los resultados, activa y guarda el escenario.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenario-editor-light.png" alt="Correspondencia de campos en el editor de escenarios" />
+  <img className="hidden dark:block" src="/images/incoming-scenario-editor-dark.png" alt="Correspondencia de campos en el editor de escenarios" />
+</Frame>
+
+| Acción | Comportamiento |
 |---|---|
-| `send_payload` | Enviar datos JSON estructurados (información de lead, datos de formulario) a la URL del webhook. Firmado con HMAC-SHA256 si se configura un secreto. |
-| `test_connection` | Verificar que la URL del webhook es accesible y responde correctamente |
+| Buscar o crear lead | Busca por identidad externa y después por teléfono normalizado. Las coincidencias ambiguas detienen el proceso. Un lead nuevo necesita nombre. |
+| Actualizar lead | Cambia nombre, teléfono, comentario o estado del lead seleccionado. |
+| Buscar o crear pedido | Usa el ID externo dentro de la conexión. Un pedido nuevo necesita lead, importe y moneda explícita. Desactiva la creación para realizar solo una búsqueda. |
+| Actualizar pedido | Cambia importe, número, comentario o estado operativo (`new`, `cancelled`). La moneda no cambia. |
+| Registrar pago | Guarda un pago ya realizado con ID externo, importe, moneda y fecha propios. |
+| Registrar reembolso | Guarda un reembolso con ID propio y referencia al pago original. |
 
-## Formato del Payload
+Estas acciones no cargan una tarjeta ni transfieren dinero al cliente. Un pago parcial sigue siendo parcial. El reembolso no puede superar el importe disponible del pago original. Los hechos financieros confirmados no se sobrescriben con otros valores bajo el mismo ID.
 
-Cuando un agente invoca `send_payload`, Revol envía una solicitud POST con un cuerpo JSON. El contenido es determinado por el agente de IA basándose en qué información se recopiló durante la conversación:
+### Campos y orden de cambios
+
+`payload.customer.phone` lee el evento; `steps.customer.id` lee una acción anterior. Utiliza el ID real del paso. Los tipos se conservan: el texto `"1"` no es el número `1`.
+
+Las transformaciones normalizan teléfonos, importes decimales, fechas, mayúsculas/minúsculas o agregan matrices. Las unidades menores convierten céntimos enteros en importes decimales. Usa fechas absolutas con zona horaria. Los campos con `*` permiten agregar matrices, pero no crean un pedido por cada elemento.
+
+Actualizar un lead o pedido requiere su ID externo y una revisión numérica positiva. Se omiten revisiones antiguas; otro evento con la misma revisión provoca conflicto. Coloca pagos y reembolsos en escenarios independientes **sin control de revisiones**, para no perder hechos financieros tardíos.
+
+Todos los escenarios coincidentes se ejecutan de arriba abajo en una transacción. Un error revierte todos los cambios del evento. Las modificaciones afectan a eventos nuevos; los ya aceptados conservan su versión de configuración.
+
+## Vista previa sin guardar
+
+Pega un evento o carga el ejemplo. La vista previa no crea registros ni realiza llamadas externas. Un ID negativo representa un registro que se crearía. Revisa los resultados y los detalles técnicos desplegables. Los permisos y límites financieros se vuelven a comprobar durante la ejecución real.
+
+## Registro y recuperación
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-journal-light.png" alt="Registro de eventos, filtros y paginación" />
+  <img className="hidden dark:block" src="/images/incoming-journal-dark.png" alt="Registro de eventos, filtros y paginación" />
+</Frame>
+
+**+ Filtro** permite seleccionar el resultado; los botones de período filtran la fecha de recepción. El filtro se aplica antes de la paginación del servidor. Los detalles muestran versión, intentos, resultados y enlaces a registros.
+
+| Resultado | Significado |
+|---|---|
+| Pendiente / Procesando | Aceptado y en espera o en ejecución. |
+| Completado | Procesamiento correcto. |
+| Condiciones no coincidentes | Ningún escenario correspondía al evento. |
+| Revisión antigua | Ya se procesó un estado más reciente. |
+| Requiere revisión | Investiga y corrige la causa del error. |
+
+Después utiliza el reintento, cuando esté disponible. Conserva el ID y la configuración guardada. Si corriges el JSON o la correspondencia de campos, guarda el escenario y envía un evento nuevo.
+
+Las conexiones migradas del CRM incluyen **Historial anterior a la migración**, con filtros propios de pedido, lead y fechas. Contiene confirmaciones correctas, no un registro de errores.
+
+Los cuerpos originales de solicitudes y respuestas completadas se limpian tras siete días. Las identidades, resultados y confirmaciones históricas permanecen. El registro no sustituye al archivo del remitente.
+
+## Pausa y claves
+
+La pausa mantiene el trabajo aceptado en espera y pide reintentar las solicitudes nuevas. Reanuda la conexión para continuar. Para rotar la clave, prepara la nueva y coordina el cambio del remitente y su activación. La URL no cambia. Revocar el acceso detiene la fuente. Nunca incluyas la clave en JavaScript del sitio.
+
+Consulta la firma, respuestas y prompt en la [guía del CRM](/es/integrations/crm-webhooks).
+
+## Límites de entrada y tratamiento de valores
+
+Una conexión admite hasta 10 escenarios, cada uno con 20 condiciones y 20 acciones como máximo. La configuración se limita a 64 KiB; el objeto entrante a 256 KiB y profundidad JSON 32.
+
+Las condiciones admiten igualdad, desigualdad, existencia y pertenencia a lista. Puedes definir un valor predeterminado para campos ausentes/null, después transformaciones y un mapa de valores. Un valor desconocido en un mapa configurado produce error. Transformaciones: `trim`, `lowercase`, `uppercase`, `phone_e164`, `phone_ua`, `decimal`, `minor_units`, `datetime`, `first`, `sum`, `join`. Usa E.164 para teléfonos internacionales; selecciona explícitamente normalización ucraniana para números locales de Ucrania.
+
+## Webhook saliente
+
+Elige el webhook saliente, un destino HTTPS público y un secreto compartido. Activa la herramienta para el agente o workflow. Un escenario entrante no crea sincronización inversa automática.
+
+`send_payload` acepta un nombre de evento y un objeto de datos. Revol envía:
 
 ```json
 {
-  "event": "lead_captured",
-  "timestamp": "2026-03-07T14:30:00Z",
-  "company_id": 5,
-  "agent_id": 12,
-  "conversation_id": "conv_abc123",
-  "data": {
-    "name": "John Doe",
-    "email": "john@example.com",
-    "phone": "+380501234567",
-    "message": "Interested in Enterprise plan",
-    "source": "website_widget",
-    "utm_campaign": "spring_promo"
-  }
+  "event": "lead.qualified",
+  "data": { "event_id": "qualification-1042", "lead_id": 1042 },
+  "timestamp": "2026-11-20T10:30:00Z"
 }
 ```
 
-## Firma de Solicitudes
+Con un secreto configurado, verifica `X-Revol-Signature`:
 
-Si proporciona un **Secreto del Webhook**, cada solicitud se firma con HMAC-SHA256:
+```text
+t=<unix_seconds>,v0=<hex_hmac_sha256(secret, timestamp + "." + raw_body)>
+```
 
-- La firma se incluye en el encabezado `X-Webhook-Signature`
-- Verifíquela en su servidor calculando `HMAC-SHA256(cuerpo_solicitud, su_secreto)` y comparando
-
-## Uso en Nodos del Workflow
-
-Las herramientas de webhook funcionan como cualquier otra herramienta del agente:
-
-1. Conecte la integración de webhook y pruebe la URL
-2. Las herramientas aparecen en la pestaña **Herramientas** del agente
-3. Agregue `send_payload` a un **nodo personalizado** en el editor de workflow
-4. El LLM decide cuándo enviar datos basándose en el contexto de la conversación
-
-**Ejemplo de workflow:** El agente recopila información del lead (nombre, email, teléfono, interés) → al finalizar la conversación, usa `send_payload` para enviar los datos a su CRM.
-
-## Casos de Uso
-
-- **Integración CRM** — Envíe leads calificados a Pipedrive, HubSpot, Salesforce o cualquier CRM con endpoint de webhook/API
-- **Zapier / Make** — Active automatizaciones de múltiples pasos desde eventos de conversación
-- **Slack / Discord** — Envíe notificaciones cuando se capturan leads de alto valor
-- **Backend personalizado** — Llame a su propia API para crear pedidos, actualizar registros o activar workflows internos
-- **Analíticas** — Envíe resultados de conversaciones a su almacén de datos
+Compara en tiempo constante, limita la antigüedad y deduplica por ID del evento de negocio. `X-Webhook-Signature`, mantenido por compatibilidad, firma solo el cuerpo; prefiere la firma con fecha. Su formato difiere del entrante. Usa la herramienta de prueba para verificar la entrega: guardar una URL válida no confirma el procesamiento del receptor.

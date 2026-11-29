@@ -1,120 +1,60 @@
 ---
-title: Campañas Publicitarias
-sidebarTitle: Campañas Publicitarias
-description: "Conecte Google Ads y Facebook Ads para analíticas y gestión de campañas"
+title: "Google Ads y Meta Ads"
+description: "Conecta cuentas y compara inversión con objetivos, leads e ingresos confirmados."
 ---
 
-## Descripción General
+Revol conecta Google Ads y Meta Ads, importa informes de campañas y relaciona costes publicitarios con resultados del sitio y del CRM.
 
-Las integraciones de campañas publicitarias dan a sus agentes de IA acceso a datos publicitarios. Los agentes pueden analizar el rendimiento de campañas, informar sobre métricas, pausar campañas de bajo rendimiento y responder preguntas sobre la inversión publicitaria — todo mediante conversación natural.
+## Conecta una cuenta
 
-## Plataformas Compatibles
+1. En **Integraciones → Añadir integración**, selecciona Google Ads o Meta Ads.
+2. Selecciona la empresa Revol y autoriza el proveedor mediante OAuth.
+3. Elige una cuenta detectada. Con acceso de administrador Google, selecciona la cuenta cliente correcta; en Meta, la cuenta propietaria de las campañas de Facebook/Instagram.
+4. Guarda y abre **Seguimiento → Campañas → Publicidad**. Revisa acceso, sincronización y fechas disponibles en la sección de cuentas.
 
-| Plataforma | Autenticación | Herramientas | Capacidades |
-|---|---|---|---|
-| **Google Ads** | Google OAuth | 3 | Campañas, palabras clave, pausar campañas |
-| **Facebook Ads** | Meta OAuth | 4 | Campañas, conjuntos de anuncios, insights, pausar campañas |
+Necesitas permisos del proveedor. Reconecta tras cambios de acceso o autorización caducada. La vista consulta datos; creación de campañas, presupuestos y control de entrega permanecen en Google Ads o Meta Ads Manager.
 
-## Google Ads
+<Frame>
+  <img className="block dark:hidden" src="/images/tracking-advertising-light.png" alt="Vista de campañas publicitarias y sincronización" />
+  <img className="hidden dark:block" src="/images/tracking-advertising-dark.png" alt="Vista de campañas publicitarias y sincronización" />
+</Frame>
 
-### Autenticación
+*Interfaz en inglés con datos demostrativos. Las capturas siguen el tema claro u oscuro de la documentación.*
 
-Usa el mismo flujo Google OAuth que Google Workspace, con requisitos adicionales:
+## Lee el informe
 
-| Campo | Descripción |
+**+ Filtro** selecciona plataforma, cuenta, estado, nombre, fechas y orden. Por defecto se muestran los últimos 30 días cerrados según la zona horaria de la cuenta. Puedes seleccionar hasta 90 días del historial disponible.
+
+Estado configurado, elegibilidad y presupuesto describen ajustes actuales. Gasto, impresiones y clics corresponden al período. Una campaña activa puede no tener impresiones. Un presupuesto compartido no es gasto adicional por cada fila.
+
+Un informe ausente sigue ausente; cero corresponde a un informe completo sin actividad. Revisa cobertura y sincronización. Los totales se separan por moneda y zona horaria.
+
+## Compara por objetivo
+
+Selecciona una fuente:
+
+- **Cuenta publicitaria** — acción de conversión y métrica concreta según las reglas del proveedor.
+- **Objetivos Revol** — versión publicada y política de atribución, con logros registrados y vinculación verificada.
+
+No sumes ambas fuentes: pueden diferir en ventanas, fechas y recuentos.
+
+| Métrica | Interpretación |
 |---|---|
-| **OAuth** | Cuenta de Google con acceso a la cuenta de Ads |
-| **Customer ID** | Su ID de cuenta de Google Ads (formato: `123-456-7890`) |
-| **Developer Token** | Obtenido del [Centro de API de Google Ads](https://ads.google.com/aw/apicenter) |
+| CPA | Gasto / resultados del objetivo seleccionado. |
+| CPL | Gasto / leads únicos atribuidos, cuando esté disponible. |
+| Ingresos | Valor monetario confirmado del objetivo elegido menos reembolsos registrados. |
+| ROAS | Ingresos atribuidos / gasto publicitario en la misma moneda. |
 
-### Configuración
+ROAS no es beneficio neto ni ROI: no incluye producto, entrega ni otros costes. La falta de requisitos o datos completos no significa ingresos cero ni prueba pérdidas.
 
-<Steps>
-  <Step title="Agregar Integración">
-    Vaya a **Integraciones** → **Agregar Integración** → seleccione **Google Ads** de la categoría Publicidad.
-  </Step>
-  <Step title="OAuth">
-    Haga clic en "Conectar con Google" y autorice el acceso a su cuenta de Google Ads.
-  </Step>
-  <Step title="Ingresar Detalles">
-    Ingrese su Customer ID y Developer Token.
-  </Step>
-  <Step title="Verificar">
-    Revol prueba la conexión obteniendo sus campañas.
-  </Step>
-</Steps>
+## Relaciona visitas y resultados
 
-### Herramientas del Agente
+Antes de enviar tráfico, edita la campaña en **Campañas → Enlaces y fuentes** y elige proveedor, cuenta y campaña publicitaria real. Coincidir en UTM no basta. Publica [objetivo y política](/es/widget/goals) antes de los eventos.
 
-| Herramienta | Descripción |
-|---|---|
-| `get_campaigns` | Listar campañas con estado, presupuesto, impresiones, clics, costo y conversiones |
-| `get_keywords` | Datos de rendimiento de palabras clave por grupo de anuncios — impresiones, clics, costo, puntuación de calidad |
-| `pause_campaign` | Pausar una campaña por su ID |
+Una ventana de atribución de 30 días busca contactos válidos durante los 30 días anteriores al logro. Es independiente del filtro de 30 días del informe.
 
----
+Evento web, pedido registrado, objetivo de pedido pagado y hecho financiero son medidas distintas. Un gestor que confirma el pago completo o un snapshot CRM válido puede lograr el objetivo una vez por pedido. Los hechos firmados de pago y reembolso sustentan los ingresos verificados.
 
-## Facebook Ads
+Configura [webhooks CRM](/es/integrations/crm-webhooks) e inspecciona [sesiones](/es/widget/sessions). Un logro Revol y una conversión del proveedor son registros separados; comprueba la fuente al comparar recuentos.
 
-### Autenticación
-
-Usa Meta OAuth con el alcance `ads_management`. Soporta campañas publicitarias tanto de Facebook como de Instagram gestionadas a través de Meta Ads Manager.
-
-| Campo | Descripción |
-|---|---|
-| **OAuth** | Cuenta Meta con acceso a la cuenta publicitaria |
-| **Ad Account ID** | Formato: `act_XXXXXXXXX` (se encuentra en Meta Ads Manager) |
-
-### Configuración
-
-<Steps>
-  <Step title="Agregar Integración">
-    Vaya a **Integraciones** → **Agregar Integración** → seleccione **Facebook Ads**.
-  </Step>
-  <Step title="OAuth">
-    Haga clic en "Conectar con Meta" y autorice el acceso a su cuenta publicitaria.
-  </Step>
-  <Step title="Ingresar Detalles">
-    Ingrese su Ad Account ID.
-  </Step>
-  <Step title="Verificar">
-    Revol prueba la conexión obteniendo sus campañas.
-  </Step>
-</Steps>
-
-### Herramientas del Agente
-
-| Herramienta | Descripción |
-|---|---|
-| `get_campaigns` | Listar campañas con estado, presupuesto y rendimiento de 30 días (impresiones, clics, gasto, CTR) |
-| `get_ad_sets` | Listar conjuntos de anuncios dentro de una campaña con información de segmentación y programación |
-| `get_insights` | Insights de rendimiento detallados por rango de fechas personalizado |
-| `pause_campaign` | Pausar una campaña por su ID |
-
-## Uso de Herramientas en Nodos del Workflow
-
-Las herramientas de campañas publicitarias funcionan como cualquier otra herramienta del agente:
-
-1. Conecte la plataforma publicitaria y verifique vía OAuth
-2. Las herramientas aparecen en la pestaña **Herramientas** del agente
-3. Agréguelas a los **nodos personalizados** en el editor de workflow
-4. El LLM las invoca cuando el usuario pregunta sobre datos de campañas
-
-**Ejemplo:** Un usuario pregunta "¿Cómo van nuestras campañas de Google Ads esta semana?" → el agente invoca `get_campaigns` con un filtro de fecha y devuelve un resumen de gasto, clics y conversiones en lenguaje natural.
-
-## Casos de Uso
-
-<AccordionGroup>
-  <Accordion title="Informes de rendimiento">
-    "¿Cuál es nuestro ROAS en Google Ads este mes?" → el agente invoca `get_campaigns` y calcula el retorno de la inversión publicitaria a partir de las métricas.
-  </Accordion>
-  <Accordion title="Comparación multiplataforma">
-    El agente obtiene datos tanto de Google Ads como de Facebook Ads para comparar el costo por lead entre plataformas.
-  </Accordion>
-  <Accordion title="Gestión de campañas">
-    "Pausa la campaña Promo Primavera en Facebook" → el agente invoca `pause_campaign` con el ID de la campaña.
-  </Accordion>
-  <Accordion title="Atribución de fuente de leads">
-    Cuando un lead llega a través del widget del sitio web, el agente verifica los parámetros UTM de la sesión de seguimiento y los correlaciona con datos de campaña para identificar qué anuncio generó el lead.
-  </Accordion>
-</AccordionGroup>
+El objetivo de pedido pagado con valor del pedido usa el importe fijado al confirmar el gestor o CRM. El objetivo de pago confirmado utiliza hechos firmados. Los reembolsos reducen ingresos en ambos casos, incluso si llegan después; el ROAS histórico puede cambiar. Un webhook posterior no vuelve a contar el mismo pedido pagado. Elige una fuente en lugar de sumar ambas.

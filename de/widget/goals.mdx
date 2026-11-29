@@ -1,0 +1,46 @@
+---
+title: "Ziele und Attribution"
+description: "Geschäftsergebnisse anhand veröffentlichter Regeln und expliziter Attribution messen."
+---
+
+Unter **Tracking → Ziele** legen Sie fest, welche Vorgänge Geschäftsergebnisse sind. Angenommene Ereignisse oder CRM-Änderungen erzeugen Erfolge nach der veröffentlichten Regelversion.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/tracker-goals-light.png" alt="Ziele und ein Attributionsfenster von 30 Tagen" />
+  <img className="hidden dark:block" src="/images/tracker-goals-dark.png" alt="Ziele und ein Attributionsfenster von 30 Tagen" />
+</Frame>
+
+*Englische Oberfläche mit Demonstrationsdaten. Die Bilder folgen dem hellen oder dunklen Dokumentationsdesign.*
+
+## Quellen
+
+| Quelle | Gezählt wird |
+|---|---|
+| Browserereignis | Ein angenommenes Ereignis einer konfigurierten Definition. |
+| Serverformular | Eine angenommene und gespeicherte Einsendung. |
+| CRM-Status | Ein gespeicherter Leadwechsel zum gewählten Status. |
+| CRM-Auftrag | Die Registrierung eines Auftrags. |
+| Bezahlter CRM-Auftrag | Vollzahlung durch Manager oder unterstützten Snapshot bestätigt, einmal je Auftrag. |
+
+Ein Kundenstatus beweist keine Zahlung; ein Klick keinen Geldeingang. Zahlungsquellen-Ziele und bestätigter Umsatz verwenden die konfigurierten serverseitigen Finanzfakten, soweit aktiviert.
+
+## Veröffentlichen
+
+1. Ziel erstellen, Ergebnis benennen und Quelle sowie konkrete Definition oder Zustand wählen.
+2. Eine verfügbare Wiederholungsregel wählen: jedes Ereignis oder einmal pro Sitzung, Lead oder Auftrag. Kombinationen hängen von der Quelle ab.
+3. Wert und Zeitzone, soweit vorgesehen, einstellen und veröffentlichen.
+4. In den Erfolgen Ergebnis, Regelversion und Attribution prüfen.
+
+Änderungen erzeugen neue Versionen, ohne frühere Erfolge umzudeuten. Quelle und Wiederholungsregel bleiben fest; dafür ein anderes Ziel erstellen. Deaktivieren erhält die Historie. Veröffentlichungen erfassen ältere Ereignisse nicht rückwirkend.
+
+## Attributionsfenster
+
+Veröffentlichen Sie die Richtlinie für den letzten nicht direkten Kontakt mit dem gewünschten Fenster. Bei 30 Tagen kann ein Erfolg am 30. November einem geeigneten Kontakt innerhalb der vorherigen 30 Tage zugeordnet werden. Ein späterer Direktbesuch löscht nicht automatisch den geeigneten Werbekontakt.
+
+Erforderlich sind das richtige Unternehmen, eine geprüfte CRM-/Sitzungsbeziehung und eine explizite Werbezuordnung. Andernfalls bleibt das Ergebnis ohne Attribution. Vorläufige Ergebnisse sind noch nicht endgültig.
+
+Das Fenster ist weder Berichtszeitraum noch Aufbewahrungsdauer oder eigene Google-/Meta-Einstellung. Kampagnenzuordnung und Richtlinie vor dem Sammeln der relevanten Ereignisse speichern.
+
+Conversion-Symbole, Zielerfolge und Anbieter-Conversions haben unterschiedliche Quellen und Bedeutungen; abweichende Zahlen können korrekt sein.
+
+Weiter: [Kampagnenzuordnung](/de/widget/campaigns), [CRM](/de/integrations/crm-webhooks), [Zielvergleich](/de/integrations/advertising).

@@ -1,84 +1,119 @@
 ---
-title: Benutzerdefinierter Webhook
-sidebarTitle: Webhook
-description: "Lead-Daten per HTTP an jedes CRM oder externes System senden"
+title: "Eingehende und ausgehende Webhooks"
+description: "CRM-Ereignisse empfangen, Szenarien konfigurieren und signiertes JSON versenden."
 ---
 
-## Ueberblick
+## Eingehender Webhook
 
-Benutzerdefinierter Webhook ist die einfachste Integration — er sendet HTTP-Anfragen an eine beliebige von Ihnen angegebene URL. Verwenden Sie ihn, um Lead-Daten an ein CRM zu uebermitteln, Automatisierungen in Zapier/Make auszuloesen oder sich mit jedem System mit einer API zu verbinden.
+Ein eingehender Webhook empfängt ein Serverereignis und führt die Szenarien der Verbindung aus. Er kann Leads finden oder erstellen, Aufträge anlegen oder aktualisieren und Zahlungs- oder Erstattungsfakten erfassen.
 
-Kein OAuth, kein SDK — nur eine Ziel-URL und optionale Header.
+Öffnen Sie **Integrationen → Integration hinzufügen → Eingehender Webhook**, wählen Sie Unternehmen und Namen. Kopieren Sie unter **Einstellungen** die Empfangs-URL und richten Sie den Schlüssel über die Zugriffsverwaltung ein. Bewahren Sie ihn auf dem Server des Absenders auf.
 
-## Einrichtung
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-settings-light.png" alt="Empfangs-URL, Pause und Zugriffsverwaltung" />
+  <img className="hidden dark:block" src="/images/incoming-settings-dark.png" alt="Empfangs-URL, Pause und Zugriffsverwaltung" />
+</Frame>
 
-<Steps>
-  <Step title="Integration hinzufuegen">
-    Gehen Sie zu **Integrationen** → **Integration hinzufuegen** → waehlen Sie **Benutzerdefinierter Webhook** aus der Kategorie CRM.
-  </Step>
-  <Step title="Konfigurieren">
-    | Feld | Erforderlich | Beschreibung |
-    |---|---|---|
-    | **Webhook-URL** | Ja | Der Endpunkt, an den Daten gesendet werden |
-    | **Webhook-Geheimnis** | Nein | Geheimnis fuer die HMAC-SHA256-Anfragensignierung |
-    | **Header** | Nein | Benutzerdefinierte HTTP-Header (JSON-Format, z.B. `Authorization: Bearer ...`) |
-  </Step>
-  <Step title="Testen">
-    Klicken Sie auf **Verbindung testen**. Revol sendet eine Test-Nutzlast und ueberpreuft, ob die URL mit einem 2xx-Status antwortet.
-  </Step>
-</Steps>
+*Englische Oberfläche mit Demonstrationsdaten. Die Bilder folgen dem hellen oder dunklen Dokumentationsdesign.*
 
-## Agenten-Tools
+Der Empfänger wird durch die Verbindung bestimmt. Eine andere Unternehmens-ID im JSON gewährt keinen Zugriff. Die Konfigurationsbereitschaft bestätigt noch keine Zustellung; dafür dient die letzte erfolgreiche Verarbeitung.
 
-| Tool | Beschreibung |
+## Szenarien
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenarios-light.png" alt="Szenarien für eingehende Webhooks" />
+  <img className="hidden dark:block" src="/images/incoming-scenarios-dark.png" alt="Szenarien für eingehende Webhooks" />
+</Frame>
+
+Wählen Sie **Szenario hinzufügen** und durchlaufen Sie drei Schritte:
+
+1. **Ereignis** — Namen eingeben, repräsentatives JSON einfügen und Felder einlesen. Wählen Sie die Bedingungen; alle müssen zutreffen. Für jedes Ereignis benötigen Sie keine Bedingungen.
+2. **Aktionen** — Schritte in Ausführungsreihenfolge ergänzen. Verwenden Sie Ereignisfelder, feste Werte oder Ergebnisse vorheriger Schritte. Erst den Kunden, dann den Auftrag; vor einer Zahlung den Auftrag finden.
+3. **Prüfung** — Entwurf am Beispiel prüfen, Ergebnisse ansehen, aktivieren und speichern.
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-scenario-editor-light.png" alt="Feldzuordnung im Szenarioeditor" />
+  <img className="hidden dark:block" src="/images/incoming-scenario-editor-dark.png" alt="Feldzuordnung im Szenarioeditor" />
+</Frame>
+
+| Aktion | Verhalten |
 |---|---|
-| `send_payload` | Strukturierte JSON-Daten (Lead-Informationen, Formulardaten) an die Webhook-URL senden. Mit HMAC-SHA256 signiert, wenn ein Geheimnis konfiguriert ist. |
-| `test_connection` | Ueberpruefen, ob die Webhook-URL erreichbar ist und korrekt antwortet |
+| Lead finden oder erstellen | Suche nach externer Identität, dann normalisierter Telefonnummer. Mehrdeutige Treffer stoppen die Verarbeitung. Neue Leads benötigen einen Namen. |
+| Lead aktualisieren | Name, Telefon, Kommentar oder Status des gewählten Leads ändern. |
+| Auftrag finden oder erstellen | Externe Auftrags-ID innerhalb der Verbindung. Ein neuer Auftrag benötigt Lead, Betrag und explizite Währung. Ohne Erstellungsoption wird nur gesucht. |
+| Auftrag aktualisieren | Betrag, Nummer, Kommentar oder operativen Status (`new`, `cancelled`) ändern. Die Währung bleibt unverändert. |
+| Zahlung erfassen | Bereits erfolgte Zahlung mit eigener externer ID, Betrag, Währung und Zeitpunkt speichern. |
+| Erstattung erfassen | Erstattung mit eigener ID und Verweis auf die ursprüngliche Zahlung speichern. |
 
-## Nutzlastformat
+Diese Aktionen belasten keine Karte und überweisen kein Geld zurück. Teilzahlungen bleiben Teilzahlungen. Eine Erstattung darf den verfügbaren Betrag der ursprünglichen Zahlung nicht übersteigen. Bestätigte Finanzfakten lassen sich unter derselben ID nicht mit anderen Werten überschreiben.
 
-Wenn ein Agent `send_payload` aufruft, sendet Revol eine POST-Anfrage mit einem JSON-Body. Der Inhalt wird vom KI-Agenten basierend auf den waehrend der Konversation gesammelten Informationen bestimmt:
+### Zuordnung und Reihenfolge
+
+`payload.customer.phone` liest das Ereignis, `steps.customer.id` das Ergebnis eines früheren Schritts. Verwenden Sie dessen tatsächliche ID. Typen bleiben erhalten: Text `"1"` ist keine Zahl `1`.
+
+Transformationen normalisieren Telefonnummern, Dezimalbeträge, Datumswerte, Groß-/Kleinschreibung oder aggregieren Arrays. Kleinste Währungseinheiten werden von ganzzahligen Centwerten in Dezimalbeträge umgerechnet. Nutzen Sie absolute Zeitangaben mit Zeitzone. Pfade mit `*` wählen Arrays zur Aggregation aus; sie erzeugen nicht automatisch einen Auftrag pro Element.
+
+Lead- und Auftragsaktualisierungen benötigen eine externe Datensatz-ID und eine positive numerische Revision. Ältere Revisionen werden übersprungen; ein anderes Ereignis mit derselben Revision ist ein Konflikt. Zahlungen und Erstattungen gehören in eigene Szenarien **ohne Revisionssteuerung**, damit verspätete Finanzfakten nicht verloren gehen.
+
+Alle passenden Szenarien laufen von oben nach unten in einer Transaktion. Ein Fehler rollt sämtliche Änderungen des Ereignisses zurück. Bearbeitungen gelten für neu empfangene Ereignisse; bereits angenommene behalten ihre gespeicherte Konfigurationsversion.
+
+## Vorschau ohne Speicherung
+
+Fügen Sie ein Ereignis ein oder laden Sie das Demonstrationsbeispiel. Die Vorschau erstellt keine Datensätze und ruft keine externen Systeme auf. Negative IDs kennzeichnen erst anzulegende Datensätze. Prüfen Sie Ergebnisse und aufklappbare technische Details. Rechte und Finanzlimits werden bei der tatsächlichen Ausführung erneut geprüft.
+
+## Journal und Wiederholung
+
+<Frame>
+  <img className="block dark:hidden" src="/images/incoming-journal-light.png" alt="Ereignisjournal mit Filtern und Seitennavigation" />
+  <img className="hidden dark:block" src="/images/incoming-journal-dark.png" alt="Ereignisjournal mit Filtern und Seitennavigation" />
+</Frame>
+
+Wählen Sie über **+ Filter** ein Ergebnis und über die Zeitraumtasten den Empfangszeitraum. Die Filter greifen vor der serverseitigen Seitennavigation. Details enthalten Version, Versuche, Ergebnisse und Links zu Datensätzen.
+
+| Ergebnis | Bedeutung |
+|---|---|
+| Wartend / In Bearbeitung | Angenommen und wartend oder gerade ausgeführt. |
+| Abgeschlossen | Erfolgreich verarbeitet. |
+| Bedingungen nicht erfüllt | Kein Szenario passte. |
+| Veraltete Revision | Ein neuerer Zustand wurde bereits verarbeitet. |
+| Prüfung erforderlich | Ursache untersuchen und beheben. |
+
+Nutzen Sie danach die Wiederholung, sofern verfügbar. Sie behält ID und gespeicherte Konfiguration. Änderungen am JSON oder an der Zuordnung erfordern nach dem Speichern ein neues Ereignis.
+
+Migrierte CRM-Verbindungen enthalten zusätzlich **Historie vor der Migration** mit separaten Auftrags-, Lead- und Datumsfiltern. Dort stehen erfolgreiche Bestätigungen, keine Fehlerhistorie.
+
+Rohe Inhalte abgeschlossener Anfragen und Antworten werden nach sieben Tagen bereinigt. Identitäten, Ergebnisse und historische Bestätigungen bleiben erhalten. Das Journal ersetzt kein Payload-Archiv des Absenders.
+
+## Pause und Schlüssel
+
+Eine Pause hält angenommene Arbeit zurück und fordert neue Anfragen zur späteren Wiederholung auf. Nach dem Fortsetzen läuft die Verarbeitung weiter. Bereiten Sie beim Schlüsselwechsel den neuen Schlüssel vor und koordinieren Sie Absenderwechsel und Aktivierung. Die URL bleibt gleich. Ein Zugriffswiderruf stoppt die Quelle. Schlüssel gehören nicht in Website-JavaScript.
+
+Signatur, Antwortbehandlung und Prompt stehen in der [CRM-Anleitung](/de/integrations/crm-webhooks).
+
+## Eingangslimits und Werteverarbeitung
+
+Eine Verbindung unterstützt bis zu 10 Szenarien mit jeweils bis zu 20 Bedingungen und 20 Aktionen. Die Konfiguration ist auf 64 KiB begrenzt, ein eingehendes Objekt auf 256 KiB und JSON-Tiefe 32.
+
+Bedingungen unterstützen Gleichheit, Ungleichheit, Vorhandensein und Listenzugehörigkeit. Für fehlende/null-Felder kann ein Standardwert gesetzt werden, danach folgen Transformationen und Wertzuordnung. Ein unbekannter Wert in einer konfigurierten Zuordnung ist ein Fehler. Transformationen: `trim`, `lowercase`, `uppercase`, `phone_e164`, `phone_ua`, `decimal`, `minor_units`, `datetime`, `first`, `sum`, `join`. Internationale Nummern in E.164 übergeben; für lokale ukrainische Nummern die ukrainische Normalisierung ausdrücklich wählen.
+
+## Ausgehender Webhook
+
+Wählen Sie den ausgehenden Webhook, eine öffentliche HTTPS-Zieladresse und ein gemeinsames Geheimnis. Aktivieren Sie das Werkzeug für den Agenten oder Workflow. Ein eingehendes Szenario erzeugt keine automatische Rücksynchronisierung.
+
+`send_payload` nimmt einen Ereignisnamen und ein Datenobjekt entgegen. Revol sendet:
 
 ```json
 {
-  "event": "lead_captured",
-  "timestamp": "2026-03-07T14:30:00Z",
-  "company_id": 5,
-  "agent_id": 12,
-  "conversation_id": "conv_abc123",
-  "data": {
-    "name": "John Doe",
-    "email": "john@example.com",
-    "phone": "+380501234567",
-    "message": "Interested in Enterprise plan",
-    "source": "website_widget",
-    "utm_campaign": "spring_promo"
-  }
+  "event": "lead.qualified",
+  "data": { "event_id": "qualification-1042", "lead_id": 1042 },
+  "timestamp": "2026-11-20T10:30:00Z"
 }
 ```
 
-## Anfragensignierung
+Mit konfiguriertem Geheimnis prüft der Empfänger `X-Revol-Signature`:
 
-Wenn Sie ein **Webhook-Geheimnis** angeben, wird jede Anfrage mit HMAC-SHA256 signiert:
+```text
+t=<unix_seconds>,v0=<hex_hmac_sha256(secret, timestamp + "." + raw_body)>
+```
 
-- Die Signatur ist im `X-Webhook-Signature`-Header enthalten
-- Verifizieren Sie sie auf Ihrem Server, indem Sie `HMAC-SHA256(request_body, your_secret)` berechnen und vergleichen
-
-## Verwendung in Workflow-Knoten
-
-Webhook-Tools funktionieren wie jedes andere Agenten-Tool:
-
-1. Verbinden Sie die Webhook-Integration und testen Sie die URL
-2. Die Tools erscheinen im **Tools**-Tab des Agenten
-3. Fuegen Sie `send_payload` zu einem **benutzerdefinierten Knoten** im Workflow-Editor hinzu
-4. Das LLM entscheidet basierend auf dem Konversationskontext, wann Daten gesendet werden
-
-**Beispiel-Workflow:** Agent sammelt Lead-Informationen (Name, E-Mail, Telefon, Interesse) → am Ende der Konversation verwendet er `send_payload`, um die Daten an Ihr CRM zu uebermitteln.
-
-## Anwendungsfaelle
-
-- **CRM-Integration** — Qualifizierte Leads an Pipedrive, HubSpot, Salesforce oder jedes CRM mit einem Webhook-/API-Endpunkt uebermitteln
-- **Zapier / Make** — Mehrstufige Automatisierungen aus Konversationsereignissen ausloesen
-- **Slack / Discord** — Benachrichtigungen senden, wenn hochwertige Leads erfasst werden
-- **Eigenes Backend** — Ihre eigene API aufrufen, um Bestellungen zu erstellen, Datensaetze zu aktualisieren oder interne Workflows auszuloesen
-- **Analyse** — Konversationsergebnisse an Ihr Data Warehouse senden
+Vergleichen Sie in konstanter Zeit, prüfen Sie die Zeitabweichung und deduplizieren Sie anhand der Geschäftsereignis-ID. Der Kompatibilitätsheader `X-Webhook-Signature` signiert nur den Body; bevorzugen Sie die zeitgebundene Signatur. Das Format unterscheidet sich von eingehenden Webhooks. Prüfen Sie die Zustellung mit dem Testwerkzeug: Eine gültige gespeicherte URL bestätigt noch keine Verarbeitung beim Empfänger.
