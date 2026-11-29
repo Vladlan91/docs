@@ -118,3 +118,17 @@ El cliente gestiona la ficha de la aplicación: descripción, categoría, desarr
 | El asistente no sabe qué empresa usar | Indica una empresa autorizada durante la conexión |
 | La conexión dejó de funcionar después de revocar el acceso | Autoriza Revol de nuevo mediante OAuth |
 | Aparece un icono genérico en lugar del logotipo de Revol | Sube el logotipo PNG en el campo del icono del conector |
+
+
+## Conversiones de Google y Meta
+
+En Tracking → Objetivos → Conversiones publicitarias, el propietario selecciona cuenta y destino, guarda la versión de consentimiento, verifica o revoca permisos y consulta los últimos envíos. Guardar no inicia anuncios ni activa el envío global.
+
+| Tool | Description |
+|---|---|
+| `revol_tracking_conversion_get` | Sin goal_id: página de objetivos con version_id. Con goal_id: ajustes, conexiones y estados recientes. |
+| `revol_tracking_conversion_catalog` | Una página del catálogo para provider e integration_id; continúe con next_cursor. Solo propietario. |
+| `revol_tracking_conversion_set` | Guardar o desactivar: goal_id, provider, enabled, expected_revision; activar requiere también goal_version_id, integration_id, destination_id, policy_version y Meta event_name. |
+| `revol_tracking_conversion_grant` | operation=verify o revoke para goal_id, provider y expected_revision. Solo propietario; sustituye el permiso y cancela la cola anterior sin enviar. |
+
+Disponible en perfiles completo y analytics, sujeto a los permisos actuales de empresa, plataforma y plan; las herramientas desactivadas siguen bloqueadas. Tokens de varias empresas requieren company_id. Introduzca Meta conversion_token solo en el formulario web, nunca en chat o MCP. Google validateOnly y la prueba de permisos Meta no demuestran entrega real. La integración CMP/Pixel y la aceptación de conversiones reales son pasos separados.

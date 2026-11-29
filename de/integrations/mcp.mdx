@@ -118,3 +118,17 @@ Die App-Karte — Beschreibung, Kategorie, Entwickler, Website und Logo — wird
 | Der Assistent weiß nicht, welches Unternehmen gemeint ist | Nennen Sie ein beim Verbinden freigegebenes Unternehmen |
 | Nach dem Widerruf funktioniert die Verbindung nicht mehr | Autorisieren Sie Revol erneut über OAuth |
 | Standardsymbol statt Revol-Logo | Laden Sie das PNG-Logo im Symbolfeld des Konnektors hoch |
+
+
+## Google- und Meta-Conversions
+
+Unter Tracking → Ziele → Anzeigen-Conversions wählt der Eigentümer Konto und Ziel, speichert die Einwilligungsrichtlinie, prüft oder widerruft Berechtigungen und sieht letzte Zustellungen. Speichern startet keine Anzeigen und aktiviert keinen globalen Versand.
+
+| Tool | Description |
+|---|---|
+| `revol_tracking_conversion_get` | Ohne goal_id: Zielseite mit version_id. Mit goal_id: Einstellungen, Verbindungen und Zustellstatus. |
+| `revol_tracking_conversion_catalog` | Eine Katalogseite für provider und integration_id; weiter mit next_cursor. Nur Eigentümer. |
+| `revol_tracking_conversion_set` | Zuordnung speichern/deaktivieren: goal_id, provider, enabled, expected_revision; Aktivierung zusätzlich mit goal_version_id, integration_id, destination_id, policy_version und Meta event_name. |
+| `revol_tracking_conversion_grant` | operation=verify oder revoke für goal_id, provider und expected_revision. Nur Eigentümer; ersetzt die Berechtigung und verwirft die alte ungesendete Warteschlange. |
+
+In den Profilen Vollzugriff und analytics verfügbar, abhängig von aktuellen Firmen-, Plattform- und Tarifrechten; deaktivierte Tools bleiben gesperrt. Multi-Company-Token benötigen company_id. Meta conversion_token nur im Webformular eingeben, niemals im Chat oder MCP. Google validateOnly und Meta-Berechtigungsprüfung belegen keine Live-Zustellung. CMP/Pixel-Anbindung und echte Conversion-Abnahme erfolgen separat.

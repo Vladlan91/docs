@@ -118,3 +118,17 @@ gemini mcp add --transport http Revol https://revol-ai.app/mcp
 | Асистент не знає, яку компанію використати | Укажіть потрібну компанію із дозволених під час підключення |
 | Підключення перестало працювати після відкликання | Авторизуйте Revol заново через OAuth |
 | Замість логотипа Revol стандартна іконка | Завантажте PNG-логотип у поле іконки конектора |
+
+
+## Конверсії Google і Meta
+
+У Tracking → Цілі → Конверсії реклами власник вибирає акаунт і призначення, зберігає версію політики згоди, перевіряє або відкликає дозвіл і переглядає останні відправлення. Збереження не запускає рекламу й не вмикає глобальну доставку.
+
+| Tool | Опис |
+|---|---|
+| `revol_tracking_conversion_get` | Без goal_id: сторінка цілей із version_id. З goal_id: налаштування, підключення та останні статуси доставки. |
+| `revol_tracking_conversion_catalog` | Одна сторінка каталогу для provider та integration_id; наступна через next_cursor. Лише власник. |
+| `revol_tracking_conversion_set` | Зберегти або вимкнути binding: goal_id, provider, enabled, expected_revision; для ввімкнення також goal_version_id, integration_id, destination_id, policy_version та Meta event_name. |
+| `revol_tracking_conversion_grant` | operation=verify або revoke для goal_id, provider та expected_revision. Лише власник; змінює grant і скасовує стару невідправлену чергу. |
+
+Інструменти доступні в повному та analytics профілях за чинних прав компанії, платформи й тарифу; disabled-tools мають пріоритет. Для multi-company токена передавайте company_id. Meta conversion_token вводиться лише у вебформі, не в чаті або MCP. Перевірка Google validateOnly та Meta permission proof не є доказом живої доставки. Підключення CMP/Pixel і приймання реальних конверсій виконуються окремо.

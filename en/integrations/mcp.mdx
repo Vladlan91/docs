@@ -118,3 +118,17 @@ The app card (description, category, developer, website and logo) is managed by 
 | The assistant does not know which company to use | Specify a company you allowed when connecting |
 | The connection stopped working after revocation | Authorize Revol again through OAuth |
 | A default icon appears instead of the Revol logo | Upload the PNG logo in the connector's icon field |
+
+
+## Google and Meta conversions
+
+In Tracking → Goals → Ad conversions, the owner selects an account and destination, saves the consent policy version, verifies or revokes permission, and reviews recent deliveries. Saving does not launch ads or enable global delivery.
+
+| Tool | Description |
+|---|---|
+| `revol_tracking_conversion_get` | Without goal_id: a page of goals with version_id. With goal_id: settings, connections and recent delivery statuses. |
+| `revol_tracking_conversion_catalog` | One destination page for provider and integration_id; continue with next_cursor. Owner only. |
+| `revol_tracking_conversion_set` | Save or disable a binding: goal_id, provider, enabled, expected_revision; enabling also requires goal_version_id, integration_id, destination_id, policy_version and Meta event_name. |
+| `revol_tracking_conversion_grant` | operation=verify or revoke for goal_id, provider and expected_revision. Owner only; replaces the grant and cancels the previous unsent queue. |
+
+Available in full and analytics profiles, subject to current company, platform and plan access; disabled tools remain blocked. Multi-company tokens require company_id. Enter Meta conversion_token only in the web form, never in chat or MCP. Google validateOnly and Meta permission proof do not prove live delivery. CMP/Pixel integration and real conversion acceptance are separate steps.

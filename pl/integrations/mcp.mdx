@@ -118,3 +118,17 @@ Kartą aplikacji — opisem, kategorią, deweloperem, witryną i logo — zarzą
 | Asystent nie wie, którą firmę wybrać | Wskaż firmę, na którą udzielono zgody podczas łączenia |
 | Połączenie przestało działać po cofnięciu dostępu | Ponownie autoryzuj Revol przez OAuth |
 | Zamiast logo Revol widoczna jest domyślna ikona | Prześlij logo PNG w polu ikony konektora |
+
+
+## Konwersje Google i Meta
+
+W Tracking → Cele → Konwersje reklam właściciel wybiera konto i miejsce docelowe, zapisuje wersję polityki zgody, sprawdza lub cofa uprawnienie i przegląda ostatnie wysyłki. Zapis nie uruchamia reklam ani globalnego wysyłania.
+
+| Tool | Description |
+|---|---|
+| `revol_tracking_conversion_get` | Bez goal_id: strona celów z version_id. Z goal_id: ustawienia, połączenia i ostatnie stany wysyłki. |
+| `revol_tracking_conversion_catalog` | Jedna strona katalogu dla provider i integration_id; dalej next_cursor. Tylko właściciel. |
+| `revol_tracking_conversion_set` | Zapis lub wyłączenie: goal_id, provider, enabled, expected_revision; włączenie wymaga też goal_version_id, integration_id, destination_id, policy_version i Meta event_name. |
+| `revol_tracking_conversion_grant` | operation=verify lub revoke dla goal_id, provider i expected_revision. Tylko właściciel; zastępuje uprawnienie i anuluje starą kolejkę. |
+
+Dostępne w profilach pełnym i analytics zgodnie z aktualnymi uprawnieniami firmy, platformy i planu; wyłączone narzędzia pozostają zablokowane. Token wielu firm wymaga company_id. Meta conversion_token wpisuj tylko w formularzu WWW, nigdy w czacie ani MCP. Google validateOnly i dowód uprawnień Meta nie dowodzą dostarczenia. CMP/Pixel i odbiór rzeczywistych konwersji to osobne kroki.
